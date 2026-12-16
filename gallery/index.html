@@ -40,6 +40,7 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer;border:0;text-decoration:
 #panel .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:#ffffff12;font-size:18px}
 #tools{position:fixed;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
 #tools button{width:44px;height:44px;border-radius:50%;background:#ffffff14;border:1px solid #ffffff30;font-size:18px;backdrop-filter:blur(8px)}
+#tools #cons{font-size:13px;white-space:nowrap;padding:0}
 #tools button.on{background:var(--acc);color:#111}
 #tools button:focus-visible,#vw button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #vw{position:fixed;inset:0;background:#000f;z-index:4;display:none;touch-action:none;overflow:hidden;cursor:grab}
@@ -79,7 +80,7 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 <header id="top"><h1>My Galaxy<span>collect what finds – YOU</span></h1><a href="https://www.shopier.com/lipyourzipart">Shop</a></header>
 <div id="hint">Drag to look · tap a piece to walk to it · pinch or scroll to zoom</div>
 <nav id="nav"><button id="prev" aria-label="Previous piece">‹</button><span id="count"></span><button id="next" aria-label="Next piece">›</button></nav>
-<div id="tools" role="toolbar" aria-label="View tools"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="tour" aria-label="Play guided tour" title="Guided tour">▶</button><button id="share" aria-label="Share" title="Share">↗</button><button id="fs" aria-label="Full screen" title="Full screen">⛶</button></div>
+<div id="tools" role="toolbar" aria-label="View tools"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="tour" aria-label="Play guided tour" title="Guided tour">▶</button><button id="cons" aria-label="Your constellation" title="Your constellation">✦</button><button id="share" aria-label="Share" title="Share">↗</button><button id="fs" aria-label="Full screen" title="Full screen">⛶</button></div>
 <div id="vw" role="dialog" aria-label="Close-up view"><img id="vimg" alt=""><div class="tt" id="vt"></div><button class="x" id="vx" aria-label="Close close-up">×</button><div class="bar"><button id="vzo" aria-label="Zoom out">−</button><button id="vfit">Fit</button><button id="vzi" aria-label="Zoom in">+</button></div></div>
 <div id="toast"></div>
 <div class="ov" id="nw" role="dialog" aria-modal="true" aria-labelledby="nwT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
@@ -163,6 +164,11 @@ spots.push({p:new THREE.Vector3(0,2.3,-L/2+.06),ry:0,h:2.9});
 sideZ.forEach(z=>spots.push({p:new THREE.Vector3(-Wd/2+.06,2.2,z),ry:Math.PI/2,h:2.2}));
 sideZ.forEach(z=>spots.push({p:new THREE.Vector3(Wd/2-.06,2.2,z),ry:-Math.PI/2,h:2.2}));
 const haloT=tex(256,256,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(190,180,255,.35)');gr.addColorStop(.5,'rgba(90,80,180,.10)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+function puzzle(W,H){const sh=new THREE.Shape();const A=[[-W/2,-H/2],[W/2,-H/2],[W/2,H/2],[-W/2,H/2]],sg=[-1,1,1,-1];sh.moveTo(A[0][0],A[0][1]);
+ for(let e=0;e<4;e++){const a=A[e],b=A[(e+1)%4],L=Math.hypot(b[0]-a[0],b[1]-a[1]),tx=(b[0]-a[0])/L,ty=(b[1]-a[1])/L,nx=ty,ny=-tx,sgn=sg[e],z=sgn>0?.21:.16,m=L/2;
+  const P=(u,v)=>[a[0]+tx*u+nx*v*sgn,a[1]+ty*u+ny*v*sgn];const L2=(u,v)=>{const p=P(u,v);sh.lineTo(p[0],p[1])};const B=(u1,v1,u2,v2,u3,v3)=>{const p=P(u1,v1),q=P(u2,v2),r=P(u3,v3);sh.bezierCurveTo(p[0],p[1],q[0],q[1],r[0],r[1])};
+  L2(m-.32*z,0);B(m-.22*z,.32*z,m-.78*z,.38*z,m-.62*z,.78*z);B(m-.5*z,1.08*z,m+.5*z,1.08*z,m+.62*z,.78*z);B(m+.78*z,.38*z,m+.22*z,.32*z,m+.32*z,0);L2(L,0)}
+ return sh}
 const loader=new THREE.TextureLoader();const pieces=[];let loaded=0;
 function placeholder(t){return tex(600,800,(g,w,h)=>{g.fillStyle='#16161c';g.fillRect(0,0,w,h);g.strokeStyle='#ffffff30';g.setLineDash([10,10]);g.strokeRect(30,30,w-60,h-60);g.fillStyle='#9b978f';g.font='40px sans-serif';g.textAlign='center';g.fillText(t,w/2,h/2)})}
 const plates=[];function plate(a){return tex(512,160,(g,w,h)=>{g.fillStyle='#f4f1ea';g.fillRect(0,0,w,h);g.fillStyle='#111';g.font='bold 54px PiecesFlow,ui-rounded,system-ui,sans-serif';g.fillText(a.t,28,72);g.font='32px PiecesFlow,ui-rounded,system-ui,sans-serif';g.fillStyle='#555';g.fillText(a.no+(a.print?'  ·  art print':''),28,124)})}
@@ -171,23 +177,25 @@ ART.forEach((a,i)=>{const s=spots[i];if(!s)return;
  const artM=new THREE.MeshStandardMaterial({map:placeholder(a.t),roughness:.6});
  const art=new THREE.Mesh(new THREE.PlaneGeometry(1,1),artM);art.position.z=.05;g.add(art);
  const mat=new THREE.Mesh(new THREE.BoxGeometry(1,1,.03),new THREE.MeshStandardMaterial({color:0xf4f1ea,roughness:.9}));mat.position.z=.02;g.add(mat);
- const fr=new THREE.Mesh(new THREE.BoxGeometry(1,1,.06),new THREE.MeshStandardMaterial({color:0x0a0a0a,roughness:.5}));g.add(fr);
+ const frM=new THREE.MeshStandardMaterial({color:0x0b0b0e,roughness:.45,metalness:.2,emissive:0x000000});
+ const fr=new THREE.Mesh(new THREE.BufferGeometry(),frM);fr.position.z=-.1;g.add(fr);
+ const glowM=new THREE.LineBasicMaterial({color:0xf2d04b,transparent:true,opacity:0});const edge=new THREE.LineLoop(new THREE.BufferGeometry(),glowM);edge.position.z=-.025;g.add(edge);
  const plM=new THREE.MeshBasicMaterial({map:plate(a)});plates.push([plM,a]);const pl=new THREE.Mesh(new THREE.PlaneGeometry(.64,.2),plM);g.add(pl);
  const sp=new THREE.SpotLight(0xfff1d6,2.4,9,.42,.55,1.2);sp.position.set(0,H-2.2-.0,1.9);sp.target=art;g.add(sp);
- const fit=(ar)=>{const h=s.h,w=h*ar;art.scale.set(w,h,1);mat.scale.set(w+.36,h+.36,1);fr.scale.set(w+.46,h+.46,1);pl.position.set(w/2+.62,-h/2+.1,.02);if(typeof halo!=='undefined')halo.scale.set(w*2.2,h*1.7,1)};
+ const fit=(ar)=>{const h=s.h,w=h*ar;art.scale.set(w,h,1);mat.scale.set(w+.3,h+.3,1);const sh=puzzle(w+.7,h+.7);fr.geometry.dispose();fr.geometry=new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:true,bevelThickness:.01,bevelSize:.01,bevelSegments:2,curveSegments:10});edge.geometry.dispose();edge.geometry=new THREE.BufferGeometry().setFromPoints(sh.getPoints(16).map(v=>new THREE.Vector3(v.x,v.y,0)));pl.position.set(w/2+.78,-h/2+.1,.02);if(typeof halo!=='undefined')halo.scale.set(w*2.2,h*1.7,1)};
  const halo=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:haloT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}));halo.position.z=-.04;g.add(halo);
  fit(.75);
- const p={a,g,art,fit,i,halo,y0:s.p.y};pieces.push(p);
+ const p={a,g,art,fit,i,halo,y0:s.p.y,frM,glowM};pieces.push(p);
  loader.load(a.img,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=8;artM.map=t;artM.needsUpdate=true;fit(t.image.width/t.image.height);done()},undefined,done);
 });
 function done(){loaded++;$('lp').textContent=loaded>=pieces.length?'':`hanging the art… ${loaded}/${pieces.length}`;if(loaded>=pieces.length){$('enter').disabled=false}}
 let intro=true;
-function enter(){if(!intro)return;intro=false;$('load').style.opacity=0;setTimeout(()=>$('load').remove(),1300);document.body.classList.remove('intro');fly=1;tgtPos=new THREE.Vector3(0,1.65,L/2-3);setTimeout(()=>{const h=location.hash.slice(1),p=pieces.find(p=>p.a.slug===h);go(p?p.i:0)},2600)}
+function enter(){if(!intro)return;intro=false;track('enter');$('load').style.opacity=0;setTimeout(()=>$('load').remove(),1300);document.body.classList.remove('intro');fly=1;tgtPos=new THREE.Vector3(0,1.65,L/2-3);setTimeout(()=>{const h=location.hash.slice(1),p=pieces.find(p=>p.a.slug===h);go(p?p.i:0)},2600)}
 setTimeout(()=>{$('enter').disabled=false},6000);
 // camera control
 let fly=0;let yaw=0,pitch=.22,pos=new THREE.Vector3(0,3.2,L/2+26),tgtPos=null,tgtYaw=null,cur=-1;
 function lookFor(p){const n=new THREE.Vector3(0,0,1).applyQuaternion(p.g.quaternion);const port=innerWidth<innerHeight,d=(p.i===0?5.2:3.4)*(port?1.35:1);return{pos:p.g.position.clone().add(n.multiplyScalar(d)).setY(1.65),yaw:Math.atan2(n.x,n.z)}}
-function go(i){cur=(i+pieces.length)%pieces.length;const p=pieces[cur],v=lookFor(p);tgtPos=v.pos;tgtYaw=v.yaw;show(p.a);$('count').textContent=`${cur+1} / ${pieces.length}`;$('hint').style.opacity=0;try{history.replaceState(null,'','#'+p.a.slug)}catch(e){}}
+function go(i){pitchT=null;cur=(i+pieces.length)%pieces.length;const p=pieces[cur],v=lookFor(p);visit(p);tgtPos=v.pos;tgtYaw=v.yaw;show(p.a);$('count').textContent=`${cur+1} / ${pieces.length}`;$('hint').style.opacity=0;try{history.replaceState(null,'','#'+p.a.slug)}catch(e){}}
 function show(a){$('pt').textContent=a.t;$('pn').textContent=a.no;$('pd').textContent=a.d||'Hand drawn by lipyourzipart. Collect it as a printable art print, up to 41 × 73 cm.';
  const l=a.links||[['Collect the print · 250 TL',S+a.print]].concat(a.card?[['Card '+a.no+' · 150 TL',S+a.card]]:[]);
  $('pl').innerHTML='';const lk=document.createElement('a');lk.className='btn alt';lk.href='#';lk.textContent='Look closer';lk.onclick=e=>{e.preventDefault();openV(a)};
@@ -199,7 +207,7 @@ addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='Arr
 let drag=null,moved=0,fov=null,fovT=null;const pts=new Map();let pinch0=0,fov0=0,lastTap=0;
 const FMIN=28,FMAX=85;function baseF(){return innerWidth<innerHeight?75:62}
 function zoom(f){fovT=Math.max(FMIN,Math.min(FMAX,(fovT??cam.fov)*f));$('hint').style.opacity=0}
-cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);stopTour();
+cv.addEventListener('pointerdown',e=>{pitchT=null;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);stopTour();
  if(pts.size===2){const [a,b]=[...pts.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);fov0=fovT??cam.fov;drag=null;moved=99;return}
  drag={x:e.clientX,y:e.clientY};moved=0});
 cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -260,7 +268,8 @@ const clock=new THREE.Clock();
 R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02,dt);
  if(intro){const T=clock.elapsedTime;pos.x=Math.sin(T*.12)*1.2;yaw=Math.sin(T*.1)*.05}
  if(tgtPos){pos.lerp(tgtPos,fly?1-Math.pow(.25,dt):k);if(pos.distanceTo(tgtPos)<.01){tgtPos=null;fly=0}}
- if(tgtYaw!==null){let d=tgtYaw-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*k;pitch+=((innerWidth<innerHeight?.12:0)-pitch)*k;if(Math.abs(d)<.002)tgtYaw=null}
+ if(tgtYaw!==null){let d=tgtYaw-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*k;pitch+=((pitchT!==null?pitchT:innerWidth<innerHeight?.12:0)-pitch)*k;if(Math.abs(d)<.002)tgtYaw=null}
+ if(pitchT!==null&&tgtYaw===null)pitch+=(pitchT-pitch)*k;
  if(fovT!==null){cam.fov+=(fovT-cam.fov)*k;cam.updateProjectionMatrix()}
  const fw=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),st=(keys.d?1:0)-(keys.a?1:0);
  if(fw||st){const sp=3*dt;pos.x+=(-Math.sin(yaw)*fw+Math.cos(yaw)*st)*sp;pos.z+=(-Math.cos(yaw)*fw-Math.sin(yaw)*st)*sp;pos.x=Math.max(-Wd/2+1,Math.min(Wd/2-1,pos.x));pos.z=Math.max(-L/2+1.5,Math.min(L/2-1,pos.z))}
@@ -347,6 +356,22 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
 }
 $('count').textContent=`– / ${pieces.length}`;
 if(document.fonts)document.fonts.load('700 40px PiecesFlow').then(()=>document.fonts.ready).then(()=>plates.forEach(([m,a])=>{m.map=plate(a);m.needsUpdate=true}));
+
+// ---------- your constellation + quiet visit counter ----------
+const PATH='myg_path';let path=(()=>{try{return JSON.parse(localStorage.getItem(PATH)||'[]')}catch(e){return[]}})();
+const consM=new THREE.LineBasicMaterial({color:0xf2d04b,transparent:true,opacity:.55,depthWrite:false});const cons=new THREE.Line(new THREE.BufferGeometry(),consM);sc.add(cons);
+function drawCons(){const pts=path.map(s=>pieces.find(p=>p.a.slug===s)).filter(Boolean).map(p=>p.g.position.clone().add(new THREE.Vector3(0,0,1).applyQuaternion(p.g.quaternion).multiplyScalar(.15)));
+ cons.geometry.dispose();cons.geometry=new THREE.BufferGeometry().setFromPoints(pts.length>1?pts:[]);
+ pieces.forEach(p=>{const on=path.includes(p.a.slug);p.glowM.opacity=on?.9:0;0});
+ const n=new Set(path).size;$('cons').textContent=n>1?'✦ '+n:'✦'}
+function visit(p){const sl=p.a.slug;if(path[path.length-1]!==sl){path.push(sl);if(path.length>60)path=path.slice(-60);try{localStorage.setItem(PATH,JSON.stringify(path))}catch(e){}drawCons()}track('view',sl)}
+$('cons').onclick=()=>{stopTour();$('panel').classList.remove('on');const n=new Set(path).size;fly=1;tgtPos=new THREE.Vector3(0,10.5,L/2+5);tgtYaw=0;pitchT=-.62;
+ toast(n>1?`the pieces that found YOU · ${n} of ${pieces.length}`:'walk the galaxy to draw your constellation')};
+let pitchT=null;
+const SID=(()=>{try{let v=localStorage.getItem('myg_sid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('myg_sid',v)}return v}catch(e){return 'x'}})();
+function track(kind,piece){try{fetch('https://enyurqbindylbzegzznl.supabase.co/rest/v1/visits',{method:'POST',keepalive:true,headers:{apikey:'sb_publishable_3Jd9Fwx53ZnrJ2kbfw83lg_D2JukT_G','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({kind,piece:piece||null,sid:SID})}).catch(()=>{})}catch(e){}}
+document.addEventListener('click',e=>{const a=e.target.closest('#pl a.btn[href*="shopier"]');if(a&&cur>=0)track(/Card/.test(a.textContent)?'card':'collect',pieces[cur].a.slug)});
+setTimeout(drawCons,1500);
 $('enter').onclick=enter;
 }
 </script>
