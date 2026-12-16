@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Galaxy – lipyourzipart</title>
+<title>Lost & Found – YOU · lipyourzipart</title>
 <meta name="claude:search" content="A walk-through 3D virtual art gallery for the artist lipyourzipart. Visitors move through a dark, starry room, stop in front of framed drawings under spotlights, and tap a piece to see it up close and collect it as an art print or card. Like an online museum or virtual exhibition.">
 <style>
 @font-face{font-family:PiecesFlow;font-weight:400;src:url(PiecesFlow-400.ttf) format("truetype");font-display:swap}
@@ -65,6 +65,9 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer;border:0;text-decoration:
 .note.rep{margin-left:16px;padding:10px 0 4px 12px;border-top:0;border-left:2px solid #14141420}.note.rep p{font-size:16px}
 .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.acts button{font-size:13px;min-height:32px;padding:0 12px;border-radius:99px;background:#14141410;color:#141414}.acts button:disabled{opacity:.55}
 .reps{margin-top:4px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin:4px 0 14px}.thumbs a{display:block;text-decoration:none;color:#141414;font-size:13px}.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;margin-bottom:4px}
+.steps{margin:0 0 16px;padding-left:20px;font-size:16px;line-height:1.45}.steps li{margin-bottom:6px}
+a.wbtn{text-decoration:none;color:#141414}
 .card .empty{color:#6b665d;font-size:15px;margin:6px 0 14px}
 .card .wbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid #141414;font-weight:700;margin-top:6px}
 .card :focus-visible{outline:2px solid #7a5cff;outline-offset:2px}
@@ -77,12 +80,18 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 @media(max-width:600px){#tools{left:10px;top:96px;transform:none}#tools button{width:40px;height:40px;font-size:16px}#panel{left:12px;right:12px;width:auto;bottom:76px;padding:16px;max-height:52vh}#panel h2{font-size:26px}#panel p{font-size:15px;margin-bottom:12px}}
 </style>
 <canvas id="c" aria-label="3D gallery"></canvas>
-<header id="top"><h1>My Galaxy<span>collect what finds – YOU</span></h1><a href="https://www.shopier.com/lipyourzipart">Shop</a></header>
+<header id="top"><h1>Lost &amp; Found – YOU<span>a galaxy by lipyourzipart</span></h1><a href="https://www.shopier.com/lipyourzipart">Shop</a></header>
 <div id="hint">Drag to look · tap a piece to walk to it · pinch or scroll to zoom</div>
 <nav id="nav"><button id="prev" aria-label="Previous piece">‹</button><span id="count"></span><button id="next" aria-label="Next piece">›</button></nav>
-<div id="tools" role="toolbar" aria-label="View tools"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="tour" aria-label="Play guided tour" title="Guided tour">▶</button><button id="cons" aria-label="Your constellation" title="Your constellation">✦</button><button id="share" aria-label="Share" title="Share">↗</button><button id="fs" aria-label="Full screen" title="Full screen">⛶</button></div>
+<div id="tools" role="toolbar" aria-label="View tools"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="tour" aria-label="Play guided tour" title="Guided tour">▶</button><button id="planet" aria-label="Claim a planet" title="Claim a planet">◍</button><button id="cons" aria-label="Your constellation" title="Your constellation">✦</button><button id="share" aria-label="Share" title="Share">↗</button><button id="fs" aria-label="Full screen" title="Full screen">⛶</button></div>
 <div id="vw" role="dialog" aria-label="Close-up view"><img id="vimg" alt=""><div class="tt" id="vt"></div><button class="x" id="vx" aria-label="Close close-up">×</button><div class="bar"><button id="vzo" aria-label="Zoom out">−</button><button id="vfit">Fit</button><button id="vzi" aria-label="Zoom in">+</button></div></div>
 <div id="toast"></div>
+<div class="ov" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
+<h3 id="pvT"></h3><p class="sub" id="pvS"></p><div id="pvL" class="thumbs"></div><button class="wbtn" id="pvC">Claim a planet of – YOUR own</button></div></div>
+<div class="ov" id="cl" role="dialog" aria-modal="true" aria-labelledby="clT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
+<h3 id="clT">Claim a planet of – YOUR own</h3><p class="sub">A planet in this galaxy, named by YOU.</p>
+<ol class="steps"><li>Pick a name for your planet and the look you like.</li><li>Every piece you collect from lipyourzipart orbits your planet as a little moon.</li><li>Your planet floats here for everyone who gets lost.</li></ol>
+<a class="wbtn" id="clGo" href="https://ig.me/m/lipyourzipart" target="_blank" rel="noopener">Ask for your planet</a></div></div>
 <div class="ov" id="nw" role="dialog" aria-modal="true" aria-labelledby="nwT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
 <h3 id="nwT">Leave a piece of – YOU</h3><p class="sub" id="nwS"></p>
 <label for="nwB">Your piece</label><textarea id="nwB" maxlength="280" placeholder="what found YOU here?"></textarea>
@@ -92,7 +101,7 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 <div class="ov" id="nr" role="dialog" aria-modal="true" aria-labelledby="nrT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
 <h3 id="nrT"></h3><p class="sub" id="nrS"></p><div id="nrL"></div><button class="wbtn" id="nrW">Leave a piece of – YOU</button></div></div>
 <aside id="panel" class="mini" aria-live="polite"><button class="more" id="more" aria-expanded="false">more</button><button class="x" id="close" aria-label="Close">×</button><h2 id="pt"></h2><div class="no" id="pn"></div><p id="pd"></p><div class="row" id="pl"></div></aside>
-<div id="load"><div><b>My Galaxy</b><i>collect what finds – YOU</i><button id="enter" disabled>get lost</button><span id="lp">hanging the art…</span></div></div>
+<div id="load"><div><b>Lost &amp; Found<br>– YOU</b><i>a galaxy by lipyourzipart</i><button id="enter" disabled>get lost</button><span id="lp">hanging the art…</span></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -160,16 +169,49 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(Wd*3,L*2),new THREE.MeshBasic
  const skyM=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{t:{value:rt.texture}},vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform samplerCube t;varying vec3 vD;void main(){gl_FragColor=textureCube(t,normalize(vD));}'});
  const sky=new THREE.Mesh(new THREE.SphereGeometry(600,48,32),skyM);sky.renderOrder=-10;sc.add(sky);window.__sky=sky}
 // planets
-{const sun=new THREE.DirectionalLight(0xfff0e0,1.1);sun.position.set(-1,.6,.4);sc.add(sun);
- function pTex(cols,bands,seed){return tex(1024,512,(g,w,h)=>{let r=seed;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
-  for(let y=0;y<h;y++){const t=y/h,k=Math.sin(t*bands*6.283+Math.sin(t*23)*1.3)*.5+.5;const c=cols[Math.floor(k*(cols.length-1)+.5)];g.fillStyle=c;g.fillRect(0,y,w,1)}
-  g.globalAlpha=.12;for(let i=0;i<260;i++){g.fillStyle=cols[i%cols.length];const y=rnd()*h,x=rnd()*w;g.beginPath();g.ellipse(x,y,20+rnd()*120,2+rnd()*7,0,0,7);g.fill()}g.globalAlpha=1})}
- const P=[[-70,22,-150,26,['#c9a27a','#e8d2b0','#a7774f','#f1e6d2','#8a5a3a'],9,1,1],[55,-14,-95,9,['#6d2c22','#a24a32','#cf7a4d','#5a1f1a'],4,0,2],[42,30,-230,18,['#1d3a6b','#3f6db0','#8fb3e3','#20457f'],5,0,3],[-38,-20,-40,5,['#bfc7d6','#e9eef7','#9aa6bb'],3,0,4],[-14,9,-12,1.6,['#8a8f9c','#b9bdc7','#6b707b'],2,0,5]];
- window.__planets=P.map(([x,y,z,r,c,b,ring,sd])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,64,48),new THREE.MeshStandardMaterial({map:pTex(c,b,sd),roughness:1,metalness:0,fog:false}));m.position.set(x,y,z);m.rotation.z=.3;sc.add(m);
-  if(ring){const rg=new THREE.RingGeometry(r*1.35,r*2.3,128);const rt=tex(512,8,(g,w,h)=>{for(let i=0;i<w;i++){const a=(.25+.6*Math.abs(Math.sin(i*.09)*Math.sin(i*.023)))*(i<20||i>w-20?.3:1);g.fillStyle=`rgba(230,210,180,${a.toFixed(3)})`;g.fillRect(i,0,1,h)}});
-   const pos=rg.attributes.position,uv=rg.attributes.uv;for(let i=0;i<pos.count;i++){const d=Math.hypot(pos.getX(i),pos.getY(i));uv.setXY(i,(d-r*1.35)/(r*.95),.5)}
-   const ringM=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({map:rt,transparent:true,side:THREE.DoubleSide,depthWrite:false,fog:false}));ringM.rotation.x=-1.25;ringM.rotation.y=.3;m.add(ringM)}
-  return m})}
+{const sun=new THREE.DirectionalLight(0xfff0e0,1.2);sun.position.set(-1,.6,.4);sc.add(sun);
+ const sunS=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(256,256,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(255,250,235,1)');gr.addColorStop(.08,'rgba(255,235,200,.9)');gr.addColorStop(.3,'rgba(255,190,140,.18)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+ sunS.position.set(-330,200,130);sunS.scale.set(140,140,1);sc.add(sunS);
+ let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const STY={
+  gas:(g,w,h,c)=>{for(let y=0;y<h;y++){const t=y/h,k=Math.sin(t*c.b*6.283+Math.sin(t*31)*1.2+Math.sin(t*7)*.8)*.5+.5;g.fillStyle=c.cols[Math.min(c.cols.length-1,Math.floor(k*c.cols.length))];g.fillRect(0,y,w,1)}
+   g.globalAlpha=.14;for(let i=0;i<320;i++){g.fillStyle=c.cols[i%c.cols.length];g.beginPath();g.ellipse(rnd()*w,rnd()*h,20+rnd()*140,2+rnd()*8,0,0,7);g.fill()}
+   g.globalAlpha=.9;g.fillStyle=c.spot||'#b5543a';g.beginPath();g.ellipse(w*.62,h*.6,46,20,0,0,7);g.fill();g.globalAlpha=1},
+  lava:(g,w,h,c)=>{g.fillStyle='#1a0d0a';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`rgba(${60+rnd()*40|0},${25+rnd()*20|0},${20+rnd()*10|0},.5)`;g.beginPath();g.arc(rnd()*w,rnd()*h,3+rnd()*30,0,7);g.fill()}
+   g.strokeStyle='#ff7a1a';g.shadowColor='#ffb347';g.shadowBlur=10;for(let i=0;i<70;i++){g.lineWidth=1+rnd()*3;g.beginPath();let x=rnd()*w,y=rnd()*h;g.moveTo(x,y);for(let k=0;k<10;k++){x+=(rnd()-.5)*70;y+=(rnd()-.5)*40;g.lineTo(x,y)}g.stroke()}g.shadowBlur=0},
+  ocean:(g,w,h,c)=>{g.fillStyle='#0d3b6e';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){const x=rnd()*w,y=h*.15+rnd()*h*.7;g.fillStyle=['#2f6b3a','#4f7d3a','#8a7a4a','#3a5e2c'][i%4];g.beginPath();for(let k=0;k<9;k++){const a=k/9*6.283,r=20+rnd()*70;g.lineTo(x+Math.cos(a)*r*1.6,y+Math.sin(a)*r)}g.fill()}
+   g.fillStyle='#e8f2ff';g.fillRect(0,0,w,h*.07);g.fillRect(0,h*.93,w,h*.07)},
+  ice:(g,w,h,c)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#eaf6ff');gr.addColorStop(.5,'#9fd3ea');gr.addColorStop(1,'#eaf6ff');g.fillStyle=gr;g.fillRect(0,0,w,h);
+   g.strokeStyle='rgba(40,90,140,.45)';for(let i=0;i<140;i++){g.lineWidth=.5+rnd()*1.5;g.beginPath();let x=rnd()*w,y=rnd()*h;g.moveTo(x,y);for(let k=0;k<6;k++){x+=(rnd()-.5)*90;y+=(rnd()-.5)*60;g.lineTo(x,y)}g.stroke()}},
+  dream:(g,w,h,c)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#3b1a6e');gr.addColorStop(.5,'#c2408f');gr.addColorStop(1,'#2b6fd1');g.fillStyle=gr;g.fillRect(0,0,w,h);
+   g.globalAlpha=.25;for(let i=0;i<220;i++){g.strokeStyle=['#ffd1f2','#8fe3ff','#fff2a8','#b18cff'][i%4];g.lineWidth=1+rnd()*5;g.beginPath();const x=rnd()*w,y=rnd()*h,r=10+rnd()*90;g.arc(x,y,r,rnd()*6,rnd()*6+2);g.stroke()}g.globalAlpha=1},
+  rock:(g,w,h,c)=>{g.fillStyle=c.base||'#8c8f99';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){const x=rnd()*w,y=rnd()*h,r=2+rnd()*26;g.fillStyle=`rgba(0,0,0,${.08+rnd()*.15})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(x-1,y-1,r,3.6,5.6);g.stroke()}}
+ };
+ const ATM={gas:0xffd9a8,lava:0xff6a2a,ocean:0x6fb6ff,ice:0xbfe9ff,dream:0xff8ff0,rock:0xaab0c0};
+ function atmo(r,col,pow){return new THREE.Mesh(new THREE.SphereGeometry(r*1.05,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,uniforms:{c:{value:new THREE.Color(col)},p:{value:pow}},
+  vertexShader:'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec3 c;uniform float p;varying vec3 vN;void main(){float i=pow(max(0.,.62-dot(vN,vec3(0,0,1))),p);gl_FragColor=vec4(c*i*.7,i*.5);}'}))}
+ function ringOf(r,col,inner,outer){const rg=new THREE.RingGeometry(r*inner,r*outer,160);const rt=tex(512,8,(g,w,h)=>{for(let i=0;i<w;i++){const a=(.2+.65*Math.abs(Math.sin(i*.09)*Math.sin(i*.023+1)))*(i<16||i>w-16?.3:1);g.fillStyle=`rgba(${col},${a.toFixed(3)})`;g.fillRect(i,0,1,h)}});
+  const pos=rg.attributes.position,uv=rg.attributes.uv;for(let i=0;i<pos.count;i++){const d=Math.hypot(pos.getX(i),pos.getY(i));uv.setXY(i,(d-r*inner)/(r*(outer-inner)),.5)}
+  return new THREE.Mesh(rg,new THREE.MeshBasicMaterial({map:rt,transparent:true,side:THREE.DoubleSide,depthWrite:false,fog:false}))}
+ window.makePlanet=function(o){seed=o.seed||7;const g=new THREE.Group();const t=tex(1024,512,(c,w,h)=>STY[o.style](c,w,h,o));
+  const m=new THREE.MeshStandardMaterial({map:t,roughness:o.style==='ice'?.5:.95,metalness:0,fog:false});if(o.style==='lava'){m.emissiveMap=t;m.emissive=new THREE.Color(0xff8a3a);m.emissiveIntensity=.9}
+  const body=new THREE.Mesh(new THREE.SphereGeometry(o.r,64,48),m);g.add(body);g.userData.body=body;g.add(atmo(o.r,ATM[o.style],o.style==='dream'?2.2:3));
+  if(o.style==='ocean'){const cl=new THREE.Mesh(new THREE.SphereGeometry(o.r*1.02,48,32),new THREE.MeshStandardMaterial({map:tex(1024,512,(c,w,h)=>{for(let i=0;i<260;i++){c.fillStyle=`rgba(255,255,255,${.2+rnd()*.5})`;c.beginPath();c.ellipse(rnd()*w,rnd()*h,20+rnd()*90,4+rnd()*14,0,0,7);c.fill()}}),transparent:true,depthWrite:false,fog:false}));g.add(cl);g.userData.clouds=cl}
+  if(o.ring){const ri=ringOf(o.r,o.ringCol||'230,210,180',o.ring[0],o.ring[1]);ri.rotation.x=-1.2;ri.rotation.y=.35;g.add(ri);if(o.ring2){const r2=ringOf(o.r,o.ringCol2||'190,170,255',o.ring2[0],o.ring2[1]);r2.rotation.x=-1.2;r2.rotation.y=.35;g.add(r2)}}
+  g.rotation.z=o.tilt||.25;return g};
+ const P=[
+  {style:'gas',r:26,pos:[-70,22,-150],cols:['#c9a27a','#e8d2b0','#a7774f','#f1e6d2','#8a5a3a','#d9b88f'],b:9,ring:[1.35,2.3],seed:3},
+  {style:'lava',r:7,pos:[60,-16,-110],seed:11},
+  {style:'ocean',r:12,pos:[38,26,-210],seed:5,tilt:.4},
+  {style:'dream',r:9,pos:[-80,-14,-125],seed:19,ring:[1.5,2.1],ringCol:'255,190,240',ring2:[2.25,2.5],ringCol2:'150,220,255',tilt:-.5},
+  {style:'ice',r:4,pos:[22,9,-34],seed:23},
+  {style:'rock',r:1.6,pos:[-14,9,-12],seed:29}
+ ];
+ window.__planets=P.map(o=>{const g=makePlanet(o);g.position.set(...o.pos);sc.add(g);return g});
+ // a little moon circling the gas giant
+ const moon=makePlanet({style:'rock',r:2.4,seed:31,base:'#a9a3a0'});sc.add(moon);window.__moon=moon;
+}
 sc.add(new THREE.HemisphereLight(0x9aa0c8,0x101012,.45));
 // placements
 const spots=[];for(let i=0;i<9;i++){const x=i?Math.sin(i*1.35)*5.5:0,y=1.7+(i?Math.sin(i*.9+.5)*1.6:0),z=-6-i*7.5;spots.push({p:new THREE.Vector3(x,y,z),ry:-x*.05,h:i?2.3:2.8})}
@@ -227,7 +269,7 @@ const ray=new THREE.Raycaster(),m2=new THREE.Vector2();
 function endPt(e){const had=pts.delete(e.pointerId);if(pts.size<2)pinch0=0;return had}
 cv.addEventListener('pointercancel',e=>{endPt(e);drag=null});
 cv.addEventListener('pointerup',e=>{endPt(e);if(!drag)return;drag=null;if(moved>8)return;m2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(m2,cam);
-if(window.__noteHit&&window.__noteHit(ray))return;
+if(window.__noteHit&&window.__noteHit(ray))return;if(window.__planetHit&&window.__planetHit(ray))return;
  const hit=ray.intersectObjects(pieces.map(p=>p.art))[0];
  if(hit){const p=pieces.find(p=>p.art===hit.object);const now=Date.now();if(now-lastTap<350&&cur===p.i){openV(p.a);lastTap=0;return}lastTap=now;if(cur!==p.i||tgtPos===null)go(p.i);return}
  const f=null;if(f){tgtPos=f.point.clone().setY(1.65);tgtPos.x=Math.max(-Wd/2+1,Math.min(Wd/2-1,tgtPos.x));tgtPos.z=Math.max(-L/2+1.5,Math.min(L/2-1,tgtPos.z));$('panel').classList.remove('on')}});
@@ -241,7 +283,7 @@ let tourT=null;function stopTour(){if(tourT){clearInterval(tourT);tourT=null;$('
 $('tour').onclick=()=>{if(tourT){stopTour();return}fovT=baseF();go(cur+1);tourT=setInterval(()=>go(cur+1),7000);$('tour').classList.add('on');$('tour').textContent='❚❚';$('tour').setAttribute('aria-label','Pause guided tour')};
 // share
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1800)}
-$('share').onclick=async()=>{const a=cur>=0?pieces[cur].a:null,url=location.href.split('#')[0]+(a?'#'+a.slug:''),text=a?a.t+' – My Galaxy by lipyourzipart':'My Galaxy – a gallery by lipyourzipart';
+$('share').onclick=async()=>{const a=cur>=0?pieces[cur].a:null,url=location.href.split('#')[0]+(a?'#'+a.slug:''),text=a?a.t+' – Lost & Found – YOU by lipyourzipart':'Lost & Found – YOU · a galaxy by lipyourzipart';
  try{if(navigator.share){await navigator.share({title:text,url});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch(e){toast(url)}};
 // fullscreen
@@ -283,7 +325,8 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  if(fovT!==null){cam.fov+=(fovT-cam.fov)*k;cam.updateProjectionMatrix()}
  const fw=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),st=(keys.d?1:0)-(keys.a?1:0);
  if(fw||st){const sp=4*dt;pos.x+=(-Math.sin(yaw)*Math.cos(pitch)*fw+Math.cos(yaw)*st)*sp;pos.y+=Math.sin(pitch)*fw*sp;pos.z+=(-Math.cos(yaw)*Math.cos(pitch)*fw-Math.sin(yaw)*st)*sp;if(pos.length()>120)pos.setLength(120)}
- {const T=clock.elapsedTime;pieces.forEach(p=>{p.g.position.y=p.y0+Math.sin(T*.6+p.i*1.7)*.07;p.g.rotation.y=p.ry+Math.sin(T*.25+p.i)*.07;p.g.rotation.z=Math.sin(T*.2+p.i*2)*.015});if(window.__sky){window.__sky.rotation.y=T*.004;window.__sky.rotation.x=Math.sin(T*.01)*.05}if(window.__planets)window.__planets.forEach((m,i)=>m.rotation.y+=dt*(.02+i*.006))}
+ {const T=clock.elapsedTime;pieces.forEach(p=>{p.g.position.y=p.y0+Math.sin(T*.6+p.i*1.7)*.07;p.g.rotation.y=p.ry+Math.sin(T*.25+p.i)*.07;p.g.rotation.z=Math.sin(T*.2+p.i*2)*.015});if(window.__sky){window.__sky.rotation.y=T*.004;window.__sky.rotation.x=Math.sin(T*.01)*.05}if(window.__planets){window.__planets.forEach((m,i)=>{m.userData.body.rotation.y+=dt*(.02+i*.006);if(m.userData.clouds)m.userData.clouds.rotation.y+=dt*.03});const M=window.__moon;M.position.set(-70+Math.cos(T*.05)*48,22+Math.sin(T*.05)*8,-150+Math.sin(T*.05)*48);M.userData.body.rotation.y+=dt*.05}
+ if(window.__orbit)window.__orbit(T,dt)}
  if(window.__dust){const T=clock.elapsedTime;window.__dust.forEach((p,i)=>{const a=p.geometry.attributes.position;for(let j=0;j<a.count;j++){let z=a.getZ(j)+dt*(.5+i*.4);if(z>20)z-=110;a.setZ(j,z)}a.needsUpdate=true;p.material.opacity=[.7,.45][i]*(.65+.35*Math.sin(T*(1.3+i*.7)+i*2))})}
  cam.position.copy(pos);cam.rotation.set(pitch,yaw,0,'YXZ');R.render(sc,cam)});
 
@@ -348,7 +391,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
   $('nwGo').disabled=true;$('nwGo').textContent='…';const rec={piece:target.slug,name:name||null,body};if(replyTo)rec.parent=replyTo.id;
   let ok=true,msg='';if(online){try{const r=await fetch(SUPA_URL+'/rest/v1/notes',{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify(rec)});ok=r.ok;if(!ok){const j=await r.json().catch(()=>({}));msg=j.message||''}}catch(e){ok=false}}
   if(ok){const m=mine();m.push({...rec,created_at:new Date().toISOString()});saveMine(m);
-   try{fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3F,subject:(replyTo?'New reply on ':'New piece of YOU on ')+target.t,from_name:'My Galaxy',message:body,name:name||'someone',piece:target.t,reply_to_note:replyTo?replyTo.body:''})}).catch(()=>{})}catch(e){}
+   try{fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3F,subject:(replyTo?'New reply on ':'New piece of YOU on ')+target.t,from_name:'Lost & Found – YOU',message:body,name:name||'someone',piece:target.t,reply_to_note:replyTo?replyTo.body:''})}).catch(()=>{})}catch(e){}
    closeOv(nw);const wasReply=!!replyTo;replyTo=null;await load();draw();toast(wasReply?'Reply left ✦':'Your piece is in the galaxy ✦');if(wasReply)openRead(target)}
   else toast(/slow/.test(msg)?'Slow down a little ✦':/link/.test(msg)?'No links here, just YOU ✦':'Could not send. Try again?');
   $('nwGo').disabled=false;$('nwGo').textContent='Leave it'};
@@ -382,6 +425,33 @@ const SID=(()=>{try{let v=localStorage.getItem('myg_sid');if(!v){v=Math.random()
 function track(kind,piece){try{fetch('https://enyurqbindylbzegzznl.supabase.co/rest/v1/visits',{method:'POST',keepalive:true,headers:{apikey:'sb_publishable_3Jd9Fwx53ZnrJ2kbfw83lg_D2JukT_G','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({kind,piece:piece||null,sid:SID})}).catch(()=>{})}catch(e){}}
 document.addEventListener('click',e=>{const a=e.target.closest('#pl a.btn[href*="shopier"]');if(a&&cur>=0)track(/Card/.test(a.textContent)?'card':'collect',pieces[cur].a.slug)});
 setTimeout(drawCons,1500);
+
+// ---------- collectors' planets ----------
+{const KEY='sb_publishable_3Jd9Fwx53ZnrJ2kbfw83lg_D2JukT_G',URL='https://enyurqbindylbzegzznl.supabase.co';
+ const LOOKS=['gas','ocean','dream','ice','lava','rock'],GAS=[['#9fb8e8','#d9e4ff','#5e7fc0','#eef3ff'],['#e8a0c8','#ffd6ec','#b45f93','#fff0f8'],['#a8e0c0','#e4fff0','#5aa07e','#f2fff8'],['#e8d0a0','#fff2d6','#b08850','#fffaf0']];
+ let col=[];const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function label(name,owner){return tex(512,128,(g,w,h)=>{g.textAlign='center';g.shadowColor='#000';g.shadowBlur=10;g.fillStyle='#eef0f6';g.font='bold 44px PiecesFlow,ui-rounded,sans-serif';g.fillText(name,w/2,52);g.fillStyle='#aab0bd';g.font='28px PiecesFlow,ui-rounded,sans-serif';g.fillText(owner?'· '+owner+' ·':'',w/2,98)})}
+ function hsh(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h}
+ function build(list){col.forEach(c=>sc.remove(c.g));col=[];
+  list.forEach((p,i)=>{const h=hsh(p.id||p.name),look=LOOKS[((p.look??h)%6+6)%6],r=2+(h%7)/8,ang=i*2.39996+.6,R=20+(i%6)*5;
+   const g=makePlanet({style:look,r,seed:h%9973+1,cols:GAS[h%4],b:5+h%5,ring:h%3===0?[1.45,2.1]:null,ringCol:'220,225,240'});
+   g.position.set(Math.cos(ang)*R,-3+(i%7)*2,-32+Math.sin(ang)*R*1.25);sc.add(g);
+   const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:label(p.name,p.owner),transparent:true,depthWrite:false,fog:false}));lb.scale.set(6,1.5,1);lb.position.y=-r-1.1;g.add(lb);
+   const moons=(p.pieces||[]).map(sl=>pieces.find(q=>q.a.slug===sl)).filter(Boolean).map(q=>{const mm=new THREE.Mesh(new THREE.PlaneGeometry(.42,.6),new THREE.MeshBasicMaterial({map:q.art.material.map,side:THREE.DoubleSide,fog:false}));g.add(mm);return mm});
+   col.push({g,p,r,moons,body:g.userData.body})})}
+ window.__orbit=(T,dt)=>{col.forEach((c,i)=>{c.body.rotation.y+=dt*.08;c.moons.forEach((m,k)=>{const a=T*.25+k*6.283/c.moons.length+i;m.position.set(Math.cos(a)*c.r*2.1,Math.sin(a*1.3)*.35,Math.sin(a)*c.r*2.1);m.rotation.y=-a+Math.PI/2})})};
+ window.__planetHit=ray=>{const h=ray.intersectObjects(col.map(c=>c.body).concat(col.flatMap(c=>c.moons)))[0];if(!h)return false;const c=col.find(c=>c.body===h.object||c.moons.includes(h.object));openP(c.p);return true};
+ function openP(p){$('pvT').textContent=p.name;$('pvS').textContent=(p.owner?'Claimed by '+p.owner+'. ':'')+'Pieces that found them:';
+  const ps=(p.pieces||[]).map(sl=>ART.find(a=>a.slug===sl)).filter(Boolean);
+  $('pvL').innerHTML=ps.length?ps.map(a=>`<a href="#${a.slug}" data-sl="${a.slug}"><img src="${a.img}" alt="">${esc(a.t)}</a>`).join(''):'<p class="empty">No pieces yet. Still waiting to be found.</p>';openOv2($('pv'))}
+ $('pvL').addEventListener('click',e=>{const a=e.target.closest('a[data-sl]');if(!a)return;e.preventDefault();closeOv2($('pv'));const q=pieces.find(q=>q.a.slug===a.dataset.sl);if(q)go(q.i)});
+ let lastF=null;function openOv2(o){lastF=document.activeElement;document.querySelectorAll('.ov.on').forEach(x=>x.classList.remove('on'));o.classList.add('on');stopTour();setTimeout(()=>o.querySelector('.x').focus(),30)}
+ function closeOv2(o){o.classList.remove('on');lastF&&lastF.focus&&lastF.focus()}
+ ['pv','cl'].forEach(id=>{const o=$(id);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv2(o)});o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeOv2(o)}})});
+ $('pvC').onclick=()=>openOv2($('cl'));$('planet').onclick=()=>openOv2($('cl'));
+ $('clGo').addEventListener('click',()=>track('claim'));
+ (async()=>{try{const r=await fetch(URL+'/rest/v1/planets?select=id,name,owner,look,pieces,created_at&order=created_at.asc',{headers:{apikey:KEY}});if(r.ok){const l=await r.json();const w=()=>loaded>=pieces.length?build(l):setTimeout(w,500);w()}}catch(e){}})();
+}
 $('enter').onclick=enter;
 }
 </script>
