@@ -21,7 +21,7 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer;border:0;text-decoration:
 #top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:16px 18px;pointer-events:none}
 #top h1{margin:0;font-size:clamp(22px,4vw,34px);line-height:1.05;font-weight:700;letter-spacing:.01em}
 #top h1 span{display:block;font-size:14px;font-weight:400;color:var(--dim);margin-top:4px}
-#top a{pointer-events:auto;color:var(--ink);font-size:14px;border:1px solid #ffffff40;border-radius:99px;padding:8px 14px}
+#top .tr{display:flex;gap:8px;pointer-events:auto}#top a{pointer-events:auto;white-space:nowrap;color:var(--ink);font-size:14px;border:1px solid #ffffff40;border-radius:99px;padding:8px 14px}
 #nav{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:10px;align-items:center}
 #nav button{background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;min-width:48px;height:48px;padding:0 16px;font-size:18px;backdrop-filter:blur(8px)}
 #nav button:focus-visible,#panel a:focus-visible,#panel button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -77,11 +77,11 @@ a.wbtn{text-decoration:none;color:#141414}
 #load div{text-align:center;padding:24px}#load b{display:block;font-size:clamp(44px,11vw,96px);font-weight:700;line-height:1;letter-spacing:.01em;text-shadow:0 0 40px #8a7cff55}#load i{display:block;font-style:normal;color:#cfcac0;font-size:clamp(15px,3.6vw,20px);margin:12px 0 30px}
 #load button{min-height:52px;padding:0 34px;border-radius:99px;background:var(--ink);color:#0b0b0b;font-weight:700;font-size:18px;transition:opacity .4s}#load button:disabled{opacity:.35}#load span{display:block;color:var(--dim);font-size:13px;margin-top:14px;min-height:1em}
 body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;pointer-events:none}#top,#nav,#tools,#hint{transition:opacity .8s}
-@media(max-width:600px){#tools{left:10px;top:96px;transform:none}#tools button{width:40px;height:40px;font-size:16px}#panel{left:12px;right:12px;width:auto;bottom:76px;padding:16px;max-height:52vh}#panel h2{font-size:26px}#panel p{font-size:15px;margin-bottom:12px}}
+@media(max-width:600px){#top{padding:12px 12px}#top h1{font-size:19px}#top h1 span{font-size:12px}#top .tr{gap:6px}#top a{font-size:12px;padding:6px 10px}#tools{left:10px;top:96px;transform:none}#tools button{width:40px;height:40px;font-size:16px}#panel{left:12px;right:12px;width:auto;bottom:76px;padding:16px;max-height:52vh}#panel h2{font-size:26px}#panel p{font-size:15px;margin-bottom:12px}}
 </style>
 <canvas id="c" aria-label="3D gallery"></canvas>
-<header id="top"><h1>Lost &amp; Found – YOU<span>a galaxy by lipyourzipart</span></h1><a href="https://www.shopier.com/lipyourzipart">Shop</a></header>
-<div id="hint">Drag to look · tap a piece to walk to it · pinch or scroll to zoom</div>
+<header id="top"><h1>Lost &amp; Found – YOU<span>a galaxy by lipyourzipart</span></h1><div class="tr"><a href="#" id="claimTop">Claim a planet</a><a href="https://www.shopier.com/lipyourzipart">Shop</a></div></header>
+<div id="hint">Drag to look all around · tap a piece to fly to it · pinch to zoom</div>
 <nav id="nav"><button id="prev" aria-label="Previous piece">‹</button><span id="count"></span><button id="next" aria-label="Next piece">›</button></nav>
 <div id="tools" role="toolbar" aria-label="View tools"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="tour" aria-label="Play guided tour" title="Guided tour">▶</button><button id="planet" aria-label="Claim a planet" title="Claim a planet">◍</button><button id="cons" aria-label="Your constellation" title="Your constellation">✦</button><button id="share" aria-label="Share" title="Share">↗</button><button id="fs" aria-label="Full screen" title="Full screen">⛶</button></div>
 <div id="vw" role="dialog" aria-label="Close-up view"><img id="vimg" alt=""><div class="tt" id="vt"></div><button class="x" id="vx" aria-label="Close close-up">×</button><div class="bar"><button id="vzo" aria-label="Zoom out">−</button><button id="vfit">Fit</button><button id="vzi" aria-label="Zoom in">+</button></div></div>
@@ -264,7 +264,7 @@ cv.addEventListener('pointerdown',e=>{pitchT=null;pts.set(e.pointerId,{x:e.clien
  drag={x:e.clientX,y:e.clientY};moved=0});
 cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0>0)fovT=Math.max(FMIN,Math.min(FMAX,fov0*pinch0/d));return}
- if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,sl=cam.fov/baseF();moved+=Math.abs(dx)+Math.abs(dy);yaw+=dx*.004*sl;pitch=Math.max(-.6,Math.min(.6,pitch+dy*.003*sl));drag={x:e.clientX,y:e.clientY};tgtYaw=null;$('hint').style.opacity=0});
+ if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,sl=cam.fov/baseF();moved+=Math.abs(dx)+Math.abs(dy);yaw+=dx*.0065*sl;pitch=Math.max(-.9,Math.min(.9,pitch+dy*.004*sl));drag={x:e.clientX,y:e.clientY};tgtYaw=null;$('hint').style.opacity=0});
 const ray=new THREE.Raycaster(),m2=new THREE.Vector2();
 function endPt(e){const had=pts.delete(e.pointerId);if(pts.size<2)pinch0=0;return had}
 cv.addEventListener('pointercancel',e=>{endPt(e);drag=null});
@@ -273,7 +273,10 @@ if(window.__noteHit&&window.__noteHit(ray))return;if(window.__planetHit&&window.
  const hit=ray.intersectObjects(pieces.map(p=>p.art))[0];
  if(hit){const p=pieces.find(p=>p.art===hit.object);const now=Date.now();if(now-lastTap<350&&cur===p.i){openV(p.a);lastTap=0;return}lastTap=now;if(cur!==p.i||tgtPos===null)go(p.i);return}
  const f=null;if(f){tgtPos=f.point.clone().setY(1.65);tgtPos.x=Math.max(-Wd/2+1,Math.min(Wd/2-1,tgtPos.x));tgtPos.z=Math.max(-L/2+1.5,Math.min(L/2-1,tgtPos.z));$('panel').classList.remove('on')}});
-cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0012))},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();const pad=e.ctrlKey?false:(e.deltaX!==0||(e.deltaMode===0&&Math.abs(e.deltaY)<50&&e.deltaY%1!==0)||Math.abs(e.deltaY)<40);
+ if(e.ctrlKey){zoom(Math.exp(e.deltaY*.01));return}
+ if(pad){yaw-=e.deltaX*.004;pitch=Math.max(-.9,Math.min(.9,pitch-e.deltaY*.003));tgtYaw=null;pitchT=null;$('hint').style.opacity=0;return}
+ zoom(Math.exp(e.deltaY*.0012))},{passive:false});
 $('zin').onclick=()=>zoom(.8);$('zout').onclick=()=>zoom(1.25);
 // walking with keys
 const keys={};addEventListener('keydown',e=>{if($('vw').classList.contains('on'))return;keys[e.key.toLowerCase()]=1;if('wsad'.includes(e.key.toLowerCase())||e.key==='ArrowUp'||e.key==='ArrowDown'){tgtPos=null;stopTour()}if(e.key==='+'||e.key==='=')zoom(.8);if(e.key==='-')zoom(1.25)});
@@ -448,7 +451,7 @@ setTimeout(drawCons,1500);
  let lastF=null;function openOv2(o){lastF=document.activeElement;document.querySelectorAll('.ov.on').forEach(x=>x.classList.remove('on'));o.classList.add('on');stopTour();setTimeout(()=>o.querySelector('.x').focus(),30)}
  function closeOv2(o){o.classList.remove('on');lastF&&lastF.focus&&lastF.focus()}
  ['pv','cl'].forEach(id=>{const o=$(id);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv2(o)});o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeOv2(o)}})});
- $('pvC').onclick=()=>openOv2($('cl'));$('planet').onclick=()=>openOv2($('cl'));
+ $('pvC').onclick=()=>openOv2($('cl'));$('claimTop').onclick=e=>{e.preventDefault();openOv2($('cl'))};$('planet').onclick=()=>openOv2($('cl'));
  $('clGo').addEventListener('click',()=>track('claim'));
  (async()=>{try{const r=await fetch(URL+'/rest/v1/planets?select=id,name,owner,look,pieces,created_at&order=created_at.asc',{headers:{apikey:KEY}});if(r.ok){const l=await r.json();const w=()=>loaded>=pieces.length?build(l):setTimeout(w,500);w()}}catch(e){}})();
 }
