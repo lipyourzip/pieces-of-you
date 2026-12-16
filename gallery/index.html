@@ -59,6 +59,9 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer;border:0;text-decoration:
 .note{border-top:1px dashed #14141430;padding:14px 0}.note:first-of-type{border-top:0}
 .note p{margin:0 0 6px;font-size:18px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}.note .by{font-size:13px;color:#6b665d}
 .note .pend{display:inline-block;font-size:12px;background:#f2d04b;border-radius:99px;padding:1px 8px;margin-left:6px;color:#141414}
+.note.rep{margin-left:16px;padding:10px 0 4px 12px;border-top:0;border-left:2px solid #14141420}.note.rep p{font-size:16px}
+.acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.acts button{font-size:13px;min-height:32px;padding:0 12px;border-radius:99px;background:#14141410;color:#141414}.acts button:disabled{opacity:.55}
+.reps{margin-top:4px}
 .card .empty{color:#6b665d;font-size:15px;margin:6px 0 14px}
 .card .wbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid #141414;font-weight:700;margin-top:6px}
 .card :focus-visible{outline:2px solid #7a5cff;outline-offset:2px}
@@ -80,7 +83,7 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer;border:0;text-decoration:
 <label for="nwB">Your piece</label><textarea id="nwB" maxlength="280" placeholder="what found YOU here?"></textarea>
 <label for="nwN">Name or @instagram <span style="color:#8a857c">(optional)</span></label><input id="nwN" maxlength="40" autocomplete="nickname">
 <div class="meta"><span id="nwC">0 / 280</span><button class="send" id="nwGo">Leave it</button></div>
-<p class="sub" style="margin:12px 0 0">It shines for you right away, and for everyone once lipyourzipart sees it.</p></div></div>
+<p class="sub" style="margin:12px 0 0">It shines in the galaxy for everyone. Be kind, no links.</p></div></div>
 <div class="ov" id="nr" role="dialog" aria-modal="true" aria-labelledby="nrT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
 <h3 id="nrT"></h3><p class="sub" id="nrS"></p><div id="nrL"></div><button class="wbtn" id="nrW">Leave a piece of – YOU</button></div></div>
 <aside id="panel" aria-live="polite"><button class="x" id="close" aria-label="Close">×</button><h2 id="pt"></h2><div class="no" id="pn"></div><p id="pd"></p><div class="row" id="pl"></div></aside>
@@ -233,13 +236,17 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  cam.position.copy(pos);cam.rotation.set(pitch,yaw,0,'YXZ');R.render(sc,cam)});
 
 // ---------- pieces of YOU: notes + guestbook ----------
-{const SUPA_URL='',SUPA_KEY='',W3F='eeb58ba4-4e6a-449b-b6c1-ed918c5f6670';
+{const SUPA_URL='https://enyurqbindylbzegzznl.supabase.co',SUPA_KEY='sb_publishable_3Jd9Fwx53ZnrJ2kbfw83lg_D2JukT_G',W3F='eeb58ba4-4e6a-449b-b6c1-ed918c5f6670';
  const online=!!(SUPA_URL&&SUPA_KEY);let notes=[];
  const LS='myg_notes';const mine=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}};
  const saveMine=a=>{try{localStorage.setItem(LS,JSON.stringify(a.slice(-50)))}catch(e){}};
- const H={apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json'};
- async function load(){if(!online)return;try{const r=await fetch(SUPA_URL+'/rest/v1/notes?select=id,piece,name,body,created_at&order=created_at.desc&limit=500',{headers:H});if(r.ok){notes=await r.json();draw()}}catch(e){}}
- const all=piece=>{const pub=notes.filter(n=>n.piece===piece),ids=new Set(pub.map(n=>n.body+'|'+(n.name||'')));return mine().filter(n=>n.piece===piece&&!ids.has(n.body+'|'+(n.name||''))).map(n=>({...n,pending:1})).concat(pub)};
+ const H={apikey:SUPA_KEY,'Content-Type':'application/json'};
+ async function load(){if(!online)return;try{const r=await fetch(SUPA_URL+'/rest/v1/notes?select=id,piece,parent,name,body,is_artist,found,created_at&order=created_at.desc&limit=1000',{headers:H});if(r.ok){notes=await r.json();draw()}}catch(e){}}
+ window.__notesReload=load;
+ const all=piece=>{const pub=notes.filter(n=>n.piece===piece&&!n.parent);if(online)return pub;const ids=new Set(pub.map(n=>n.body));return mine().filter(n=>n.piece===piece&&!n.parent&&!ids.has(n.body)).map(n=>({...n,pending:1})).concat(pub)};
+ const repliesOf=id=>notes.filter(n=>n.parent===id).sort((a,b)=>a.created_at<b.created_at?-1:1);
+ const ago=t=>{const d=(Date.now()-new Date(t))/1000;return d<60?'just now':d<3600?Math.floor(d/60)+'m':d<86400?Math.floor(d/3600)+'h':d<2592000?Math.floor(d/86400)+'d':new Date(t).toLocaleDateString()};
+ const LSF='myg_found';const foundSet=()=>{try{return new Set(JSON.parse(localStorage.getItem(LSF)||'[]'))}catch(e){return new Set()}};
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  // stars around each piece
  const starTex=tex(64,64,(g,w,h)=>{const c=w/2;g.fillStyle='#fff';g.beginPath();g.moveTo(c,2);g.quadraticCurveTo(c,c,w-2,c);g.quadraticCurveTo(c,c,c,h-2);g.quadraticCurveTo(c,c,2,c);g.quadraticCurveTo(c,c,c,2);g.fill();const gr=g.createRadialGradient(c,c,0,c,c,18);gr.addColorStop(0,'#fff');gr.addColorStop(1,'rgba(242,208,75,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
@@ -262,23 +269,36 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  const bookHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:haloT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.5}));bookHalo.scale.set(2.6,2.2,1);bookHalo.position.y=-.1;book.add(bookHalo);
  if(document.fonts)document.fonts.load('700 40px PiecesFlow').then(()=>document.fonts.ready).then(()=>{pages.material[2].map=tex(512,360,drawPage);pages.material[2].needsUpdate=true});
  // overlays
- const nw=$('nw'),nr=$('nr');let target=null,lastFocus=null;
+ const nw=$('nw'),nr=$('nr');let target=null,lastFocus=null,replyTo=null;
  function openOv(o){lastFocus=document.activeElement;o.classList.add('on');stopTour&&stopTour();setTimeout(()=>{const f=o.querySelector('textarea,button.wbtn,button.x');f&&f.focus()},30)}
  function closeOv(o){o.classList.remove('on');lastFocus&&lastFocus.focus&&lastFocus.focus()}
  document.querySelectorAll('.ov').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv(o)});o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeOv(o)}})});
  const GB={t:'Guestbook',slug:'guestbook'};
- function openWrite(a){target=a;$('nwS').textContent=a.slug==='guestbook'?'For the whole galaxy.':'On '+a.t+'.';$('nwB').value='';$('nwC').textContent='0 / 280';$('nwGo').disabled=true;closeOv(nr);openOv(nw)}
+ function openWrite(a,keep){target=a;if(!keep)replyTo=null;$('nwT').textContent='Leave a piece of – YOU';$('nwS').textContent=a.slug==='guestbook'?'For the whole galaxy.':'On '+a.t+'.';$('nwB').value='';$('nwC').textContent='0 / 280';$('nwGo').disabled=true;closeOv(nr);openOv(nw)}
+
+ function noteHTML(n,isReply){const by=n.is_artist?'<b>lipyourzipart ✦</b>':(n.name?esc(n.name):'someone');const f=foundSet().has(n.id);
+  return `<div class="note${isReply?' rep':''}" data-id="${n.id||''}"><p>${esc(n.body)}</p><div class="by">– ${by} · ${n.created_at?ago(n.created_at):''}${n.pending?'<span class="pend">only you see this</span>':''}</div>`+
+  (n.id?`<div class="acts"><button data-act="found" ${f?'disabled':''} aria-label="This found me too">✦ found me too${n.found?' · '+n.found:''}</button>${isReply?'':'<button data-act="reply">reply</button>'}<button data-act="report" aria-label="Report this note">report</button></div>`:'')+
+  (isReply?'':`<div class="reps">${repliesOf(n.id).map(r=>noteHTML(r,1)).join('')}</div>`)+'</div>'}
  function openRead(a){target=a;const l=all(a.slug);$('nrT').textContent=a.slug==='guestbook'?'Guestbook':'Pieces of – YOU';
   $('nrS').textContent=a.slug==='guestbook'?'Notes left in the galaxy.':'Left on '+a.t+'.';
-  $('nrL').innerHTML=l.length?l.map(n=>`<div class="note"><p>${esc(n.body)}</p><div class="by">${n.name?'– '+esc(n.name):'– someone'}${n.pending?'<span class="pend">only you see this for now</span>':''}</div></div>`).join(''):'<p class="empty">Nothing here yet. Be the first piece.</p>';openOv(nr)}
- $('nrW').onclick=()=>openWrite(target);
+  $('nrL').innerHTML=l.length?l.map(n=>noteHTML(n,0)).join(''):'<p class="empty">Nothing here yet. Be the first piece.</p>';if(!nr.classList.contains('on'))openOv(nr)}
+ $('nrL').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const id=b.closest('.note').dataset.id;const act=b.dataset.act;
+  if(act==='reply'){replyTo=notes.find(n=>n.id===id);openWrite(target,true);$('nwT').textContent='Reply';$('nwS').textContent='To: “'+replyTo.body.slice(0,60)+(replyTo.body.length>60?'…':'')+'”';return}
+  if(act==='found'){const fs=foundSet();if(fs.has(id))return;fs.add(id);try{localStorage.setItem(LSF,JSON.stringify([...fs]))}catch(_){}b.disabled=true;
+   try{const r=await fetch(SUPA_URL+'/rest/v1/rpc/found_me',{method:'POST',headers:H,body:JSON.stringify({note:id})});const v=await r.json();const n=notes.find(x=>x.id===id);if(n&&typeof v==='number')n.found=v;b.textContent='✦ found me too'+(n&&n.found?' · '+n.found:'')}catch(_){}return}
+  if(act==='report'){if(!confirmReport(b))return;try{await fetch(SUPA_URL+'/rest/v1/rpc/report_note',{method:'POST',headers:H,body:JSON.stringify({note:id})})}catch(_){}b.textContent='reported';b.disabled=true}});
+ function confirmReport(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='report? tap again';setTimeout(()=>{if(!b.disabled){delete b.dataset.sure;b.textContent='report'}},3000);return false}
+ $('nrW').onclick=()=>{replyTo=null;openWrite(target)};
  $('nwB').addEventListener('input',()=>{const n=$('nwB').value.trim().length;$('nwC').textContent=$('nwB').value.length+' / 280';$('nwGo').disabled=!n});
- $('nwGo').onclick=async()=>{const body=$('nwB').value.trim().slice(0,280),name=$('nwN').value.trim().replace(/^@?/,m=>m).slice(0,40);if(!body)return;
-  $('nwGo').disabled=true;$('nwGo').textContent='…';const rec={piece:target.slug,name:name||null,body};
-  let ok=true;if(online){try{const r=await fetch(SUPA_URL+'/rest/v1/notes',{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify(rec)});ok=r.ok}catch(e){ok=false}}
+ $('nwGo').onclick=async()=>{const body=$('nwB').value.trim().slice(0,280),name=$('nwN').value.trim().slice(0,40);if(!body)return;
+  if(/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|ly|me|co|xyz|link|site|ru|tk)\b)/i.test(body)){toast('No links here, just YOU ✦');return}
+  $('nwGo').disabled=true;$('nwGo').textContent='…';const rec={piece:target.slug,name:name||null,body};if(replyTo)rec.parent=replyTo.id;
+  let ok=true,msg='';if(online){try{const r=await fetch(SUPA_URL+'/rest/v1/notes',{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify(rec)});ok=r.ok;if(!ok){const j=await r.json().catch(()=>({}));msg=j.message||''}}catch(e){ok=false}}
   if(ok){const m=mine();m.push({...rec,created_at:new Date().toISOString()});saveMine(m);
-   try{fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3F,subject:'New piece of YOU on '+target.t,from_name:'My Galaxy',message:body,name:name||'someone',piece:target.t})}).catch(()=>{})}catch(e){}
-   closeOv(nw);draw();toast('Your piece is in the galaxy ✦')}else toast('Could not send. Try again?');
+   try{fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3F,subject:(replyTo?'New reply on ':'New piece of YOU on ')+target.t,from_name:'My Galaxy',message:body,name:name||'someone',piece:target.t,reply_to_note:replyTo?replyTo.body:''})}).catch(()=>{})}catch(e){}
+   closeOv(nw);const wasReply=!!replyTo;replyTo=null;await load();draw();toast(wasReply?'Reply left ✦':'Your piece is in the galaxy ✦');if(wasReply)openRead(target)}
+  else toast(/slow/.test(msg)?'Slow down a little ✦':/link/.test(msg)?'No links here, just YOU ✦':'Could not send. Try again?');
   $('nwGo').disabled=false;$('nwGo').textContent='Leave it'};
  // panel buttons
  window.__notesUI=a=>{let row=$('nrow');if(!row){row=document.createElement('div');row.id='nrow';row.className='row';row.style.marginTop='8px';$('panel').appendChild(row)}
