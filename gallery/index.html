@@ -30,7 +30,7 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer;border:0;text-decoration:
 #hint{position:fixed;left:0;right:0;bottom:80px;text-align:center;color:var(--dim);font-size:13px;pointer-events:none;transition:opacity .8s}
 #panel{position:fixed;right:16px;bottom:84px;max-height:45vh;overflow:auto;width:min(360px,calc(100% - 32px));background:#0d0d12ee;border:1px solid #ffffff22;border-radius:18px;padding:20px;transform:translateY(20px);opacity:0;pointer-events:none;transition:.35s}
 #panel.on{transform:none;opacity:1;pointer-events:auto}
-#panel.mini{padding:12px 14px}#panel.mini h2{font-size:22px;margin-right:84px}#panel.mini .no{margin:2px 0 8px;font-size:13px}#panel.mini p,#panel.mini #pl .alt,#panel.mini #nrow{display:none}#panel.mini #pl a.btn{min-height:38px;font-size:14px;padding:0 14px}
+#panel.mini{padding:12px 14px}#panel.mini h2{font-size:22px;margin-right:84px}#panel.mini .no{margin:2px 0 8px;font-size:13px}#panel.mini p,#panel.mini #pl .alt,#panel.mini #nrow a+a{display:none}#nrow{margin:0 0 8px}#panel.mini #pl a.btn{min-height:38px;font-size:14px;padding:0 14px}
 #panel .more{position:absolute;top:10px;right:52px;height:36px;padding:0 12px;border-radius:99px;background:#ffffff12;font-size:13px}
 #panel h2{margin:0;font-size:32px;line-height:1.05}
 #panel .no{color:var(--dim);font-size:14px;margin:4px 0 12px}
@@ -72,6 +72,9 @@ a.wbtn{text-decoration:none;color:#141414}
 .card .empty{color:#6b665d;font-size:15px;margin:6px 0 14px}
 .card .wbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid #141414;font-weight:700;margin-top:6px}
 .card :focus-visible{outline:2px solid #7a5cff;outline-offset:2px}
+#mini{position:fixed;right:16px;top:70px;width:120px;height:160px;border-radius:14px;background:#07071acc;border:1px solid #ffffff22;cursor:pointer;backdrop-filter:blur(6px)}
+body.intro #mini{opacity:0;pointer-events:none}
+@media(max-width:600px){#mini{width:84px;height:112px;right:10px;top:58px}}
 #toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#f4f1ea;color:#111;border-radius:99px;padding:8px 16px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:6}
 #toast.on{opacity:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#0000 0,#0000 40%,#000a 100%);transition:opacity 1.2s;z-index:5}
@@ -84,8 +87,9 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 <header id="top"><h1>Lost &amp; Found – YOU<span>a galaxy by lipyourzipart</span></h1><div class="tr"><a href="https://www.shopier.com/lipyourzipart">Shop</a></div></header>
 <div id="hint">Drag to look all around · tap a piece to fly to it · tap a planet to claim one</div>
 <nav id="nav"><button id="prev" aria-label="Previous piece">‹</button><span id="count"></span><button id="next" aria-label="Next piece">›</button></nav>
-<div id="tools" role="toolbar" aria-label="View tools"><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="tour" aria-label="Play guided tour" title="Guided tour">▶</button><button id="cons" aria-label="Your constellation" title="Your constellation">✦</button><button id="share" aria-label="Share" title="Share">↗</button><button id="fs" aria-label="Full screen" title="Full screen">⛶</button></div>
+<div id="tools" role="toolbar" aria-label="View tools"><button id="homeB" aria-label="Back to home planet" title="Back to home planet">⌂</button><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="tour" aria-label="Play guided tour" title="Guided tour">▶</button><button id="cons" aria-label="Your constellation" title="Your constellation">✦</button><button id="share" aria-label="Share" title="Share">↗</button><button id="fs" aria-label="Full screen" title="Full screen">⛶</button></div>
 <div id="vw" role="dialog" aria-label="Close-up view"><img id="vimg" alt=""><div class="tt" id="vt"></div><button class="x" id="vx" aria-label="Close close-up">×</button><div class="bar"><button id="vzo" aria-label="Zoom out">−</button><button id="vfit">Fit</button><button id="vzi" aria-label="Zoom in">+</button></div></div>
+<canvas id="mini" width="240" height="320" aria-label="Map: tap to go back to the home planet" role="button" tabindex="0"></canvas>
 <div id="toast"></div>
 <div class="ov" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
 <h3 id="pvT"></h3><p class="sub" id="pvS"></p><div id="pvL" class="thumbs"></div><button class="wbtn" id="pvC">Claim a planet of – YOUR own</button></div></div>
@@ -128,6 +132,7 @@ const sc=new THREE.Scene();sc.fog=new THREE.Fog(0x020208,60,150);
 const cam=new THREE.PerspectiveCamera(62,1,.1,900);
 // room
 const L=30,Wd=12,H=5.2;
+function ftex(w,h,draw){const t=tex(w,h,draw);if(document.fonts)document.fonts.load('700 40px PiecesFlow').then(()=>document.fonts.ready).then(()=>{const g=t.image.getContext('2d');g.clearRect(0,0,w,h);g.save();draw(g,w,h);g.restore();t.needsUpdate=true});return t}
 function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 const starT=tex(2048,1024,(g,w,h)=>{g.fillStyle='#06061a';g.fillRect(0,0,w,h);
  const neb=[['#5b2a86',.55],['#1f4fa3',.5],['#b0306f',.32],['#1a8a9a',.3],['#3a1f7a',.5]];
@@ -210,11 +215,12 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(Wd*3,L*2),new THREE.MeshBasic
   {style:'gas',r:26,pos:[-70,22,-150],cols:['#c9a27a','#e8d2b0','#a7774f','#f1e6d2','#8a5a3a','#d9b88f'],b:9,ring:[1.35,2.3],seed:3},
   {style:'lava',r:7,pos:[60,-16,-110],seed:11},
   {style:'ocean',r:12,pos:[38,26,-210],seed:5,tilt:.4},
-  {style:'dream',r:9,pos:[-80,-14,-125],seed:19,ring:[1.5,2.1],ringCol:'255,190,240',ring2:[2.25,2.5],ringCol2:'150,220,255',tilt:-.5},
+  {style:'dream',r:9,pos:[75,18,-70],seed:19,ring:[1.5,2.1],ringCol:'255,190,240',ring2:[2.25,2.5],ringCol2:'150,220,255',tilt:-.5},
   {style:'ice',r:4,pos:[22,9,-34],seed:23},
   {style:'kafa',r:3.2,pos:[-11,6,-14],seed:29,home:1,ring:[1.5,1.9],ringCol:'170,210,255'}
  ];
- window.__planets=P.map(o=>{const g=makePlanet(o);g.position.set(...o.pos);sc.add(g);if(o.home){g.userData.home=1;const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(512,128,(c,w,h)=>{c.textAlign='center';c.shadowColor='#000';c.shadowBlur=10;c.fillStyle='#eef5ff';c.font='bold 46px PiecesFlow,ui-rounded,sans-serif';c.fillText('lipyourzip',w/2,52);c.fillStyle='#a9c4ec';c.font='28px PiecesFlow,ui-rounded,sans-serif';c.fillText('· home planet ·',w/2,98)}),transparent:true,depthWrite:false,fog:false}));lb.scale.set(7,1.75,1);lb.position.y=-o.r-1.3;g.add(lb);g.userData.label=lb}return g});
+ const lbl=(a,b,c1,c2)=>ftex(512,128,(c,w,h)=>{c.textAlign='center';c.shadowColor='#000';c.shadowBlur=10;c.fillStyle=c1;c.font='bold 46px PiecesFlow,ui-rounded,sans-serif';c.fillText(a,w/2,52);c.fillStyle=c2;c.font='28px PiecesFlow,ui-rounded,sans-serif';c.fillText(b,w/2,98)});window.__lbl=lbl;let slot=0;
+ window.__planets=P.map(o=>{const g=makePlanet(o);g.position.set(...o.pos);sc.add(g);g.userData.r=o.r;if(!o.home){g.userData.slot=slot++;const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:lbl('unclaimed ✦','tap to claim','#d7dbe6','#9aa0ad'),transparent:true,depthWrite:false,fog:false,opacity:.8}));const k=Math.max(4,o.r*.55);lb.scale.set(k*1.6,k*.4,1);lb.position.y=-o.r*1.25-k*.25;g.add(lb);g.userData.label=lb}if(o.home){g.userData.home=1;const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:ftex(512,128,(c,w,h)=>{c.textAlign='center';c.shadowColor='#000';c.shadowBlur=10;c.fillStyle='#eef5ff';c.font='bold 46px PiecesFlow,ui-rounded,sans-serif';c.fillText('lipyourzip',w/2,52);c.fillStyle='#a9c4ec';c.font='28px PiecesFlow,ui-rounded,sans-serif';c.fillText('· home planet ·',w/2,98)}),transparent:true,depthWrite:false,fog:false}));lb.scale.set(7,1.75,1);lb.position.y=-o.r-1.3;g.add(lb);g.userData.label=lb}return g});
  // a little moon circling the gas giant
  const moon=makePlanet({style:'rock',r:2.4,seed:31,base:'#a9a3a0'});sc.add(moon);window.__moon=moon;
 }
@@ -253,12 +259,16 @@ ART.forEach((a,i)=>{const s=spots[i];if(!s)return;
 });
 function done(){loaded++;$('lp').textContent=loaded>=pieces.length?'':`hanging the art… ${loaded}/${pieces.length}`;if(loaded>=pieces.length){$('enter').disabled=false}}
 let intro=true;
-function enter(){if(!intro)return;intro=false;track('enter');$('load').style.opacity=0;setTimeout(()=>$('load').remove(),1300);document.body.classList.remove('intro');fly=1;tgtPos=new THREE.Vector3(0,1.7,2.5);setTimeout(()=>{const h=location.hash.slice(1),p=pieces.find(p=>p.a.slug===h);go(p?p.i:0)},2600)}
+function enter(){if(!intro)return;intro=false;track('enter');$('load').style.opacity=0;setTimeout(()=>$('load').remove(),1300);document.body.classList.remove('intro');const h=location.hash.slice(1),hp=pieces.find(p=>p.a.slug===h);if(hp){fly=1;tgtPos=new THREE.Vector3(0,1.7,2.5);setTimeout(()=>go(hp.i),2600)}else goHome(1)}
+function goHome(first){pitchT=.2;cur=-1;fly=1;const port=innerWidth<innerHeight;tgtPos=port?new THREE.Vector3(-1,3,0.5):new THREE.Vector3(-2.2,3,-2.5);tgtYaw=port?.58:.64;
+ $('pt').textContent='lipyourzip';$('pn').textContent='home planet · you are here';$('pd').textContent='Every piece in this galaxy started here. Follow the trail and see what finds YOU.';
+ $('pl').innerHTML='';const b=document.createElement('a');b.className='btn';b.href='#';b.textContent='Start the trail ›';b.onclick=e=>{e.preventDefault();go(0)};$('pl').appendChild(b);
+ const nr=$('nrow');if(nr)nr.innerHTML='';$('panel').classList.add('mini','on');$('more').textContent='more';$('count').textContent='home';try{history.replaceState(null,'',location.pathname)}catch(e){}}
 setTimeout(()=>{$('enter').disabled=false},6000);
 // camera control
 let fly=0;let yaw=0,pitch=.05,pos=new THREE.Vector3(0,3,40),tgtPos=null,tgtYaw=null,cur=-1;
 function lookFor(p){const n=new THREE.Vector3(Math.sin(p.ry),0,Math.cos(p.ry));const port=innerWidth<innerHeight,d=(p.i===0?5:4)*(port?1.35:1);return{pos:new THREE.Vector3(p.g.position.x,p.y0,p.g.position.z).add(n.multiplyScalar(d)),yaw:Math.atan2(n.x,n.z)}}
-function goBook(){pitchT=null;cur=pieces.length;const b=window.__book;if(!b)return;tgtPos=new THREE.Vector3(0,1.9,b.position.z+(innerWidth<innerHeight?4.6:3.4));tgtYaw=0;$('panel').classList.remove('on');$('count').textContent='Let it GO';stopTour&&0;setTimeout(()=>{if(cur===pieces.length&&window.__openBook)window.__openBook()},2200)}
+function goBook(){pitchT=null;cur=pieces.length;const b=window.__book;if(!b)return;tgtPos=new THREE.Vector3(0,1.9,b.position.z+(innerWidth<innerHeight?9:6.5));tgtYaw=0;$('panel').classList.remove('on');$('count').textContent='Let it GO';$('hint').style.opacity=0;stopTour&&0;}
 function go(i){const N=pieces.length+1;i=((i%N)+N)%N;if(i===pieces.length){goBook();return}pitchT=null;cur=i;const p=pieces[cur],v=lookFor(p);visit(p);tgtPos=v.pos;tgtYaw=v.yaw;show(p.a);$('count').textContent=`${cur+1} / ${pieces.length}`;$('hint').style.opacity=0;try{history.replaceState(null,'','#'+p.a.slug)}catch(e){}}
 function show(a){$('pt').textContent=a.t;$('pn').textContent=a.no;$('pd').textContent=a.d||'Hand drawn by lipyourzipart. Collect it as a printable art print, up to 41 × 73 cm.';
  const l=a.links||[['Collect the piece · 250 TL',S+a.print]].concat(a.card?[['Card '+a.no+' · 150 TL',S+a.card]]:[]);
@@ -266,6 +276,7 @@ function show(a){$('pt').textContent=a.t;$('pn').textContent=a.no;$('pd').textCo
  l.forEach(([t,u],k)=>{const e=document.createElement('a');e.className='btn'+(k?' alt':'');e.href=u;e.target='_blank';e.rel='noopener';e.textContent=t;$('pl').appendChild(e)});$('pl').appendChild(lk);if(window.__notesUI)window.__notesUI(a);$('panel').classList.add('mini');$('more').textContent='more';$('more').setAttribute('aria-expanded','false');$('panel').classList.add('on')}
 $('close').onclick=()=>$('panel').classList.remove('on');
 $('more').onclick=()=>{const m=$('panel').classList.toggle('mini');$('more').textContent=m?'more':'less';$('more').setAttribute('aria-expanded',String(!m))};
+$('homeB').onclick=()=>{stopTour();goHome()};
 $('next').onclick=()=>go(cur+1);$('prev').onclick=()=>go(cur<0?pieces.length:cur-1);
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur<0?0:cur-1);if(e.key==='Escape')$('close').onclick()});
 let drag=null,moved=0,fov=null,fovT=null;const pts=new Map();let pinch0=0,fov0=0,lastTap=0;
@@ -370,14 +381,27 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
     sp.position.set(Math.cos(a)*(w/2+.35)*r*1.25,Math.sin(a)*(h/2+.35)*r*1.15,.25);sp.userData={piece:p,ph:hash(n.body)*6};p.g.add(sp);starSprites.push(sp)})});
   if(cur>=0)window.__notesUI(pieces[cur].a)}
  // guestbook: a floating notebook near the entrance
- const book=new THREE.Group();book.position.set(0,1.7,-6-9*7.5);book.rotation.set(1.05,0,0);book.scale.setScalar(1.7);window.__book=book;window.__openBook=()=>openRead(GB);sc.add(book);
+ const book=new THREE.Group();book.position.set(0,1.9,-6-9*7.5);book.rotation.set(-.15,0,0);window.__book=book;window.__openBook=()=>openRead(GB);sc.add(book);
  const drawPage=(g,w,h)=>{g.fillStyle='#f4f1ea';g.fillRect(0,0,w,h);g.strokeStyle='#14141422';g.lineWidth=2;for(let y=110;y<h-20;y+=34){g.beginPath();g.moveTo(30,y);g.lineTo(w/2-24,y);g.moveTo(w/2+24,y);g.lineTo(w-30,y);g.stroke()}
   g.fillStyle='#141414';g.font='bold 44px PiecesFlow,ui-rounded,sans-serif';g.textAlign='center';g.fillText('Let it GO',w/4,70);g.font='26px PiecesFlow,ui-rounded,sans-serif';g.fillText('leave a piece',w*3/4,60);g.fillText('of – YOU',w*3/4,92);g.fillStyle='#14141430';g.fillRect(w/2-2,0,4,h)};const pageT=tex(512,360,drawPage);
- const pages=new THREE.Mesh(new THREE.BoxGeometry(1.3,.03,.92),[0,0,0,0,0,0].map((_,i)=>i===2?new THREE.MeshBasicMaterial({map:pageT}):new THREE.MeshStandardMaterial({color:0xe8e2d4})));book.add(pages);
- const cover=new THREE.Mesh(new THREE.BoxGeometry(1.38,.04,.98),new THREE.MeshStandardMaterial({color:0x14141a,roughness:.6}));cover.position.y=-.035;book.add(cover);
- const bl=new THREE.PointLight(0xfff1d6,.9,4);bl.position.set(0,.8,.3);book.add(bl);
- const bookHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:haloT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.5}));bookHalo.scale.set(2.6,2.2,1);bookHalo.position.y=-.1;book.add(bookHalo);
- if(document.fonts)document.fonts.load('700 40px PiecesFlow').then(()=>document.fonts.ready).then(()=>{pages.material[2].map=tex(512,360,drawPage);pages.material[2].needsUpdate=true});
+ const vU={t:{value:0}};
+ const disc=new THREE.Mesh(new THREE.CircleGeometry(2.6,96),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:vU,
+  vertexShader:'varying vec2 vU;void main(){vU=position.xy/2.6;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform float t;varying vec2 vU;
+  float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+  float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+  void main(){float r=length(vU);if(r>1.)discard;float a=atan(vU.y,vU.x);
+   float sw=a*3.+log(r+.02)*7.+t*1.6;float arms=pow(.5+.5*cos(sw),3.);
+   float n=ns(vec2(a*4.+t*.3,r*9.-t*1.2))*.6+ns(vec2(a*9.,r*20.-t*2.))*.4;
+   float fall=smoothstep(1.,.35,r);float core=exp(-r*r*40.);float ring=exp(-pow((r-.18)*14.,2.));
+   vec3 c=mix(vec3(.35,.25,.95),vec3(.45,.85,1.),.5+.5*sin(sw*.5))*arms*(.55+.7*n)*fall;
+   c+=vec3(.9,.95,1.)*ring*.8+vec3(1.)*core*1.2;c*=1.-smoothstep(.0,.07,.07-r)*.9;
+   float al=clamp(max(max(c.r,c.g),c.b),0.,1.);gl_FragColor=vec4(c,al);}`}));
+ book.add(disc);const pages=disc,cover=disc;
+ const vp=new THREE.BufferGeometry(),VN=260,va=new Float32Array(VN*3),vs=[];for(let i=0;i<VN;i++){vs.push({a:Math.random()*6.28,r:.3+Math.random()*3.4,s:.4+Math.random()*.8})}vp.setAttribute('position',new THREE.BufferAttribute(va,3));
+ const vpts=new THREE.Points(vp,new THREE.PointsMaterial({map:tex(32,32,(g,w,h)=>{const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'#fff');gr.addColorStop(.4,'rgba(200,225,255,.8)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,32,32)}),color:0xcfe3ff,size:.12,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));book.add(vpts);
+ const vl=new THREE.Sprite(new THREE.SpriteMaterial({map:ftex(512,140,(c,w,h)=>{c.textAlign='center';c.shadowColor='#000';c.shadowBlur=12;c.fillStyle='#eef2ff';c.font='bold 56px PiecesFlow,ui-rounded,sans-serif';c.fillText('Let it GO',w/2,60);c.fillStyle='#aab4d0';c.font='28px PiecesFlow,ui-rounded,sans-serif';c.fillText('tap to leave a piece of – YOU',w/2,110)}),transparent:true,depthWrite:false}));vl.scale.set(4.4,1.2,1);vl.position.set(0,-3,0);book.add(vl);
+ window.__vortex=(dt,T)=>{vU.t.value=T;disc.rotation.z=-T*.15;for(let i=0;i<VN;i++){const p=vs[i];p.a+=dt*p.s*(1.6/p.r);p.r-=dt*p.s*.35;if(p.r<.15){p.r=3.4;p.a=Math.random()*6.28}va[i*3]=Math.cos(p.a)*p.r;va[i*3+1]=Math.sin(p.a)*p.r;va[i*3+2]=Math.sin(p.a*2+T)*.05}vp.attributes.position.needsUpdate=true};
  // overlays
  const nw=$('nw'),nr=$('nr');let target=null,lastFocus=null,replyTo=null;
  function openOv(o){lastFocus=document.activeElement;o.classList.add('on');stopTour&&stopTour();setTimeout(()=>{const f=o.querySelector('textarea,button.wbtn,button.x');f&&f.focus()},30)}
@@ -411,7 +435,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
   else toast(/slow/.test(msg)?'Slow down a little ✦':/link/.test(msg)?'No links here, just YOU ✦':'Could not send. Try again?');
   $('nwGo').disabled=false;$('nwGo').textContent='Leave it'};
  // panel buttons
- window.__notesUI=a=>{let row=$('nrow');if(!row){row=document.createElement('div');row.id='nrow';row.className='row';row.style.marginTop='8px';$('panel').appendChild(row)}
+ window.__notesUI=a=>{let row=$('nrow');if(!row){row=document.createElement('div');row.id='nrow';row.className='row';$('panel').insertBefore(row,$('pl'))}
   const c=all(a.slug).length;row.innerHTML='';
   const w=document.createElement('a');w.className='btn alt';w.href='#';w.textContent='Leave a piece of – YOU';w.onclick=e=>{e.preventDefault();openWrite(a)};row.appendChild(w);
   if(c){const r=document.createElement('a');r.className='btn alt';r.href='#';r.textContent=`✦ ${c} left here`;r.onclick=e=>{e.preventDefault();openRead(a)};row.appendChild(r)}};
@@ -419,7 +443,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  window.__noteHit=ray=>{const h=ray.intersectObjects(starSprites.concat([pages,cover]))[0];if(!h)return false;
   if(h.object===pages||h.object===cover){openRead(GB);return true}openRead(h.object.userData.piece.a);return true};
  // twinkle
- const tw=()=>{const T=performance.now()/1000;starSprites.forEach(s=>{s.material.opacity=.6+.4*Math.sin(T*2+s.userData.ph)});book.position.y=1.7+Math.sin(T*.8)*.06;book.rotation.y=Math.sin(T*.3)*.1;requestAnimationFrame(tw)};tw();
+ const tw=()=>{const T=performance.now()/1000;starSprites.forEach(s=>{s.material.opacity=.6+.4*Math.sin(T*2+s.userData.ph)});book.position.y=1.9+Math.sin(T*.8)*.06;book.rotation.y=Math.sin(T*.3)*.12;if(window.__vortex)window.__vortex(1/60,T);requestAnimationFrame(tw)};tw();
  setTimeout(draw,1200);load();setInterval(load,60000);
 }
 $('count').textContent=`– / ${pieces.length}`;
@@ -445,17 +469,21 @@ setTimeout(drawCons,1500);
 {const KEY='sb_publishable_3Jd9Fwx53ZnrJ2kbfw83lg_D2JukT_G',URL='https://enyurqbindylbzegzznl.supabase.co';
  const LOOKS=['gas','ocean','dream','ice','lava','rock'],GAS=[['#9fb8e8','#d9e4ff','#5e7fc0','#eef3ff'],['#e8a0c8','#ffd6ec','#b45f93','#fff0f8'],['#a8e0c0','#e4fff0','#5aa07e','#f2fff8'],['#e8d0a0','#fff2d6','#b08850','#fffaf0']];
  let col=[];const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- function label(name,owner){return tex(512,128,(g,w,h)=>{g.textAlign='center';g.shadowColor='#000';g.shadowBlur=10;g.fillStyle='#eef0f6';g.font='bold 44px PiecesFlow,ui-rounded,sans-serif';g.fillText(name,w/2,52);g.fillStyle='#aab0bd';g.font='28px PiecesFlow,ui-rounded,sans-serif';g.fillText(owner?'· '+owner+' ·':'',w/2,98)})}
+ function label(name,owner){return ftex(512,128,(g,w,h)=>{g.textAlign='center';g.shadowColor='#000';g.shadowBlur=10;g.fillStyle='#eef0f6';g.font='bold 44px PiecesFlow,ui-rounded,sans-serif';g.fillText(name,w/2,52);g.fillStyle='#aab0bd';g.font='28px PiecesFlow,ui-rounded,sans-serif';g.fillText(owner?'· '+owner+' ·':'',w/2,98)})}
  function hsh(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h}
- function build(list){col.forEach(c=>sc.remove(c.g));col=[];
-  list.forEach((p,i)=>{const h=hsh(p.id||p.name),look=LOOKS[((p.look??h)%6+6)%6],r=2+(h%7)/8,ang=i*2.39996+.6,R=20+(i%6)*5;
+ function build(list){col.forEach(c=>{if(!c.scenic)sc.remove(c.g)});col=[];
+  list.forEach((p,i)=>{const sp=(window.__planets||[]).find(g=>p.slot!=null&&g.userData.slot===p.slot);
+   if(sp){sp.userData.label.material.map=label(p.name,p.owner);sp.userData.label.material.opacity=1;sp.userData.label.material.needsUpdate=true;const r=sp.userData.r;
+    const moons=(p.pieces||[]).map(sl=>pieces.find(q=>q.a.slug===sl)).filter(Boolean).map(q=>{const mm=new THREE.Mesh(new THREE.PlaneGeometry(r*.22,r*.32),new THREE.MeshBasicMaterial({map:q.art.material.map,side:THREE.DoubleSide,fog:false}));sp.add(mm);return mm});
+    col.push({g:sp,p,r:r*.75,moons,body:sp.userData.body,scenic:1});return}
+   const h=hsh(p.id||p.name),look=LOOKS[((p.look??h)%6+6)%6],r=2+(h%7)/8,ang=i*2.39996+.6,R=20+(i%6)*5;
    const g=makePlanet({style:look,r,seed:h%9973+1,cols:GAS[h%4],b:5+h%5,ring:h%3===0?[1.45,2.1]:null,ringCol:'220,225,240'});
    g.position.set(Math.cos(ang)*R,-3+(i%7)*2,-32+Math.sin(ang)*R*1.25);sc.add(g);
    const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:label(p.name,p.owner),transparent:true,depthWrite:false,fog:false}));lb.scale.set(6,1.5,1);lb.position.y=-r-1.1;g.add(lb);
    const moons=(p.pieces||[]).map(sl=>pieces.find(q=>q.a.slug===sl)).filter(Boolean).map(q=>{const mm=new THREE.Mesh(new THREE.PlaneGeometry(.42,.6),new THREE.MeshBasicMaterial({map:q.art.material.map,side:THREE.DoubleSide,fog:false}));g.add(mm);return mm});
    col.push({g,p,r,moons,body:g.userData.body})})}
- window.__orbit=(T,dt)=>{col.forEach((c,i)=>{c.body.rotation.y+=dt*.08;c.moons.forEach((m,k)=>{const a=T*.25+k*6.283/c.moons.length+i;m.position.set(Math.cos(a)*c.r*2.1,Math.sin(a*1.3)*.35,Math.sin(a)*c.r*2.1);m.rotation.y=-a+Math.PI/2})})};
- window.__planetHit=ray=>{const scen=(window.__planets||[]).map(g=>g.userData.body).concat(window.__moon?[window.__moon.userData.body]:[]);const h=ray.intersectObjects(col.map(c=>c.body).concat(col.flatMap(c=>c.moons),scen))[0];if(!h)return false;if(scen.includes(h.object)){const hp=(window.__planets||[]).find(g=>g.userData.home&&g.userData.body===h.object);if(hp){openP({name:'lipyourzip',home:1,pieces:ART.map(a=>a.slug)});return true}openOv2($('cl'));return true}const c=col.find(c=>c.body===h.object||c.moons.includes(h.object));openP(c.p);return true};
+ window.__orbit=(T,dt)=>{col.forEach((c,i)=>{if(!c.scenic)c.body.rotation.y+=dt*.08;c.moons.forEach((m,k)=>{const a=T*.25+k*6.283/c.moons.length+i;m.position.set(Math.cos(a)*c.r*2.1,Math.sin(a*1.3)*.35,Math.sin(a)*c.r*2.1);m.rotation.y=-a+Math.PI/2})})};
+ window.__planetHit=ray=>{const scen=(window.__planets||[]).map(g=>g.userData.body).concat(window.__moon?[window.__moon.userData.body]:[]);const h=ray.intersectObjects(col.map(c=>c.body).concat(col.flatMap(c=>c.moons),scen))[0];if(!h)return false;{const cc=col.find(c=>c.body===h.object||c.moons.includes(h.object));if(cc){openP(cc.p);return true}}if(scen.includes(h.object)){const hp=(window.__planets||[]).find(g=>g.userData.home&&g.userData.body===h.object);if(hp){openP({name:'lipyourzip',home:1,pieces:ART.map(a=>a.slug)});return true}openOv2($('cl'));return true}const c=col.find(c=>c.body===h.object||c.moons.includes(h.object));openP(c.p);return true};
  function openP(p){$('pvT').textContent=p.name;$('pvS').textContent=p.home?'Home planet of lipyourzipart. Every piece in this galaxy started here.':(p.owner?'Claimed by '+p.owner+'. ':'')+'Pieces that found them:';
   const ps=(p.pieces||[]).map(sl=>ART.find(a=>a.slug===sl)).filter(Boolean);
   $('pvL').innerHTML=ps.length?ps.map(a=>`<a href="#${a.slug}" data-sl="${a.slug}"><img src="${a.img}" alt="">${esc(a.t)}</a>`).join(''):'<p class="empty">No pieces yet. Still waiting to be found.</p>';openOv2($('pv'))}
@@ -465,8 +493,21 @@ setTimeout(drawCons,1500);
  ['pv','cl'].forEach(id=>{const o=$(id);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv2(o)});o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeOv2(o)}})});
  $('pvC').onclick=()=>openOv2($('cl'));
  $('clGo').addEventListener('click',()=>track('claim'));
- (async()=>{try{const r=await fetch(URL+'/rest/v1/planets?select=id,name,owner,look,pieces,created_at&order=created_at.asc',{headers:{apikey:KEY}});if(r.ok){const l=await r.json();const w=()=>loaded>=pieces.length?build(l):setTimeout(w,500);w()}}catch(e){}})();
+ (async()=>{try{const r=await fetch(URL+'/rest/v1/planets?select=id,name,owner,look,pieces,slot,created_at&order=created_at.asc',{headers:{apikey:KEY}});if(r.ok){const l=await r.json();const w=()=>loaded>=pieces.length?build(l):setTimeout(w,500);w()}}catch(e){}})();
 }
+
+// ---------- you-are-here map ----------
+{const mc=$('mini'),mg=mc.getContext('2d'),W=240,H=320,X0=-32,X1=32,Z0=-84,Z1=14;
+ const mx=x=>(x-X0)/(X1-X0)*W,mz=z=>(z-Z0)/(Z1-Z0)*H;
+ function drawMini(){mg.clearRect(0,0,W,H);
+  mg.strokeStyle='rgba(170,176,189,.35)';mg.lineWidth=2;mg.beginPath();pieces.forEach((p,i)=>{const x=mx(p.g.position.x),y=mz(p.g.position.z);i?mg.lineTo(x,y):mg.moveTo(x,y)});if(window.__book)mg.lineTo(mx(0),mz(window.__book.position.z));mg.stroke();
+  (window.__planets||[]).forEach(g=>{const x=mx(g.position.x),y=mz(g.position.z);if(x<-10||x>W+10||y<-10||y>H+10)return;mg.fillStyle=g.userData.home?'#5b9cff':'rgba(200,205,220,.35)';mg.beginPath();mg.arc(x,y,g.userData.home?9:Math.min(10,3+g.userData.r*.3),0,7);mg.fill()});
+  pieces.forEach((p,i)=>{mg.fillStyle=i===cur?'#ffffff':'#'+p.frM.color.getHexString();mg.fillRect(mx(p.g.position.x)-5,mz(p.g.position.z)-5,10,10)});
+  if(window.__book){mg.fillStyle='#f4f1ea';mg.fillRect(mx(0)-7,mz(window.__book.position.z)-5,14,10)}
+  const cx=Math.max(8,Math.min(W-8,mx(pos.x))),cy=Math.max(8,Math.min(H-8,mz(pos.z)));
+  mg.save();mg.translate(cx,cy);mg.rotate(-yaw);mg.fillStyle='#f2d04b';mg.beginPath();mg.moveTo(0,-14);mg.lineTo(9,10);mg.lineTo(0,5);mg.lineTo(-9,10);mg.closePath();mg.fill();mg.restore();
+  mg.fillStyle='#f2d04b';mg.font='bold 22px PiecesFlow,ui-rounded,sans-serif';mg.textAlign=cx>W-60?'right':'left';mg.fillText('YOU',cx+(cx>W-60?-14:14),cy+8)}
+ setInterval(drawMini,200);const back=()=>{stopTour();goHome()};mc.onclick=back;mc.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();back()}}}
 $('enter').onclick=enter;
 }
 </script>
