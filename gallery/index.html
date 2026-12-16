@@ -66,7 +66,7 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer;border:0;text-decoration:
 .note.rep{margin-left:16px;padding:10px 0 4px 12px;border-top:0;border-left:2px solid #14141420}.note.rep p{font-size:16px}
 .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.acts button{font-size:13px;min-height:32px;padding:0 12px;border-radius:99px;background:#14141410;color:#141414}.acts button:disabled{opacity:.55}
 .reps{margin-top:4px}
-.orow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.orow .wbtn{margin:0}.wbtn.ob{background:#141414;color:#f4f1ea}.wbtn.ob.on{background:transparent;color:#141414}
+.orow{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.orow .wbtn{margin:0}.wbtn.ob{background:#141414;color:#f4f1ea}.wbtn.ob.on{background:transparent;color:#141414}.wbtn.lv{border:0;padding:0 6px;font-weight:400;text-decoration:underline;color:#6b665d}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin:4px 0 14px}.thumbs a{display:block;text-decoration:none;color:#141414;font-size:13px}.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;margin-bottom:4px}
 .steps{margin:0 0 16px;padding-left:20px;font-size:16px;line-height:1.45}.steps li{margin-bottom:6px}
 a.wbtn{text-decoration:none;color:#141414}
@@ -100,7 +100,7 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 <div id="bm" role="dialog" aria-modal="true" aria-label="The collective map"><div class="bmh"><b>the collective map</b><span>every planet, every piece, and – YOU</span></div><canvas id="bmc"></canvas><div class="bml"><i class="k1"></i>pieces <i class="k2"></i>home planet <i class="k3"></i>claimed <i class="k4"></i>unclaimed <i class="k5"></i>YOU</div><button class="x" id="bmx" aria-label="Close map">×</button></div>
 <div id="toast"></div>
 <div class="ov" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
-<h3 id="pvT"></h3><p class="sub" id="pvS"></p><div class="orow"><button class="wbtn ob" id="pvO"></button><a class="wbtn" id="pvIG" target="_blank" rel="noopener"></a></div><div id="pvL" class="thumbs"></div><button class="wbtn" id="pvC">Claim a planet of – YOUR own</button></div></div>
+<h3 id="pvT"></h3><p class="sub" id="pvS"></p><div class="orow"><button class="wbtn ob" id="pvO"></button><button class="wbtn lv" id="pvU">leave orbit</button><a class="wbtn" id="pvIG" target="_blank" rel="noopener"></a></div><div id="pvL" class="thumbs"></div><button class="wbtn" id="pvC">Claim a planet of – YOUR own</button></div></div>
 <div class="ov" id="cl" role="dialog" aria-modal="true" aria-labelledby="clT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
 <h3 id="clT">This planet could be – YOURS</h3><p class="sub">Claim a planet in this galaxy, named by YOU.</p>
 <ol class="steps"><li>Pick a name for your planet and the look you like.</li><li>Every piece you collect from lipyourzipart orbits your planet as a little moon.</li><li>Your planet floats here for everyone who gets lost.</li></ol>
@@ -511,7 +511,9 @@ setTimeout(drawCons,1500);
  window.__orbitRings=T=>{rings.forEach(r=>{const a=r.pts.geometry.attributes.position;r.ph.forEach((p,i)=>{const ang=p.a+T*p.s;a.setXYZ(i,Math.cos(ang)*r.R,Math.sin(ang)*r.R*Math.sin(p.t),Math.sin(ang)*r.R*Math.cos(p.t))});a.needsUpdate=true})};
  async function loadOrbits(){try{const r=await fetch(URL+'/rest/v1/orbits?select=key,n',{headers:{apikey:KEY}});if(r.ok){(await r.json()).forEach(o=>orbits[o.key]=o.n);Object.keys(orbits).forEach(ring)}}catch(e){}}
  let curP=null;
- function drawO(){if(!curP)return;const k=keyOf(curP),n=orbits[k]||0,on=mineO().has(k),b=$('pvO');b.classList.toggle('on',on);b.textContent=on?`✦ orbiting · ${n}`:`Orbit this planet${n?' · '+n:''}`;b.disabled=on;
+ $('pvU').onclick=async()=>{if(!curP)return;const k=keyOf(curP),m=mineO();if(!m.has(k))return;m.delete(k);try{localStorage.setItem(LSO,JSON.stringify([...m]))}catch(e){}orbits[k]=Math.max(0,(orbits[k]||1)-1);drawO();ring(k);
+  try{const r=await fetch(URL+'/rest/v1/rpc/unorbit_planet',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({k})});const v=await r.json();if(typeof v==='number'){orbits[k]=v;drawO();ring(k)}}catch(e){}toast('You left the orbit of '+curP.name)};
+ function drawO(){if(!curP)return;const k=keyOf(curP),n=orbits[k]||0,on=mineO().has(k),b=$('pvO');b.classList.toggle('on',on);b.textContent=on?`✦ orbiting · ${n}`:`Orbit this planet${n?' · '+n:''}`;b.disabled=on;$('pvU').style.display=on?'':'none';
   const ig=curP.home?'lipyourzipart':(curP.owner||'').startsWith('@')?curP.owner.slice(1):'';const a=$('pvIG');if(ig){a.style.display='';a.href='https://instagram.com/'+encodeURIComponent(ig);a.textContent='@'+ig+' on Instagram'}else a.style.display='none'}
  $('pvO').onclick=async()=>{if(!curP)return;const k=keyOf(curP),m=mineO();if(m.has(k))return;m.add(k);try{localStorage.setItem(LSO,JSON.stringify([...m]))}catch(e){}orbits[k]=(orbits[k]||0)+1;drawO();ring(k);
   try{const r=await fetch(URL+'/rest/v1/rpc/orbit_planet',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({k})});const v=await r.json();if(typeof v==='number'){orbits[k]=v;drawO();ring(k)}}catch(e){}toast('You are orbiting '+curP.name+' ✦')};
