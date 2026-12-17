@@ -271,6 +271,9 @@ const ART=[
  {t:'Shakti',no:'No. 07',img:'art/shakti.jpg',print:52262866,card:52262507},
  {t:'Jester',no:'Print',img:'art/jester.jpg',print:52097858}
 ];
+// lighter WebP for viewing (same size, same detail); the JPG stays for sharing and as a fallback
+ART.forEach(a=>{a.jpg=a.img;a.img=a.img.replace(/\.jpg$/,'.webp')});
+window.imgFb="this.onerror=null;this.src=this.src.replace('.webp','.jpg')";
 ART.forEach(a=>a.slug=a.t.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,''));
 // twin pieces: pairs that belong together (change the pairs here)
 const TWINS=[];
@@ -440,7 +443,7 @@ ART.forEach((a,i)=>{const s=spots[i];if(!s)return;
    set(S4[0],bw,B,0,h/2+B/2);set(S4[1],bw,B,0,-h/2-B/2);set(S4[2],B,bw,-w/2-B/2,0);S4[2].rotation.z=Math.PI/2;S4[2].scale.set(bw,B,1);set(S4[3],bw,B,w/2+B/2,0,0);S4[3].rotation.z=Math.PI/2;S4[3].scale.set(bw,B,1);
    bow.position.set(0,h/2+.2,.06)};
   gift(art.scale.x,art.scale.y);p.gift=G}
- loader.load(a.img,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=8;artM.map=t;artM.needsUpdate=true;backM.map=t;backM.needsUpdate=true;tint(frM,t.image,i);fit(t.image.width/t.image.height);done()},undefined,done);
+ const onT=t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=8;artM.map=t;artM.needsUpdate=true;backM.map=t;backM.needsUpdate=true;tint(frM,t.image,i);fit(t.image.width/t.image.height);done()};loader.load(a.img,onT,undefined,()=>loader.load(a.jpg||a.img,onT,undefined,done));
 });
 // glowing bridges between twin pieces
 const twinFx=[];setTimeout(()=>{TWINS.forEach(([x,y])=>{const A=pieces.find(p=>p.a.slug===x),B=pieces.find(p=>p.a.slug===y);if(!A||!B)return;
@@ -511,7 +514,7 @@ $('tour').onclick=()=>{if(tourT){stopTour();return}fovT=baseF();go(cur+1);tourT=
 // share
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1800)}
 $('share').onclick=async()=>{const a=cur>=0?pieces[cur].a:null,url=location.href.split('#')[0]+(a?'#'+a.slug:''),text=a?a.t+' – Lost & Found – YOU by lipyourzipart':'Lost & Found – YOU · an art universe by lipyourzipart';
- try{if(navigator.share){let files=null;if(a&&navigator.canShare){try{const bl=await (await fetch(a.img)).blob();const f=new File([bl],a.slug+'-lipyourzipart.jpg',{type:bl.type||'image/jpeg'});if(navigator.canShare({files:[f]}))files=[f]}catch(_){}}
+ try{if(navigator.share){let files=null;if(a&&navigator.canShare){try{const bl=await (await fetch(a.jpg||a.img)).blob();const f=new File([bl],a.slug+'-lipyourzipart.jpg',{type:bl.type||'image/jpeg'});if(navigator.canShare({files:[f]}))files=[f]}catch(_){}}
   if(files){try{await navigator.clipboard.writeText(url)}catch(_){}await navigator.share({files,title:text,text:text+' '+url});return}await navigator.share({title:text,url});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch(e){toast(url)}};
 // fullscreen
@@ -523,7 +526,7 @@ function vapply(){vi.style.transform=`translate(${vx}px,${vy}px) scale(${vs})`}
 function vclamp(){const w=vi.naturalWidth*vs,h=vi.naturalHeight*vs,W=innerWidth,H=innerHeight;vx=w<W?(W-w)/2:Math.min(0,Math.max(W-w,vx));vy=h<H?(H-h)/2:Math.min(0,Math.max(H-h,vy))}
 function vFit(){vfit=Math.min(innerWidth/vi.naturalWidth,innerHeight/vi.naturalHeight)*.94;vs=vfit;vclamp();vapply()}
 function vZoomAt(f,cx,cy){const ns=Math.max(vfit,Math.min(vfit*8,vs*f));vx=cx-(cx-vx)*ns/vs;vy=cy-(cy-vy)*ns/vs;vs=ns;vclamp();vapply()}
-function openV(a){stopTour();$('vt').textContent=a.t;vi.alt=a.t;vi.onload=vFit;vi.src=a.img;if(vi.complete&&vi.naturalWidth)vFit();vw.classList.add('on');$('vx').focus()}
+function openV(a){stopTour();$('vt').textContent=a.t;vi.alt=a.t;vi.onload=vFit;vi.onerror=()=>{vi.onerror=null;if(a.jpg)vi.src=a.jpg};vi.src=a.img;if(vi.complete&&vi.naturalWidth)vFit();vw.classList.add('on');$('vx').focus()}
 function closeV(){vw.classList.remove('on')}
 $('vx').onclick=closeV;$('vfit').onclick=vFit;$('vzi').onclick=()=>vZoomAt(1.6,innerWidth/2,innerHeight/2);$('vzo').onclick=()=>vZoomAt(1/1.6,innerWidth/2,innerHeight/2);
 vw.addEventListener('wheel',e=>{e.preventDefault();vZoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
@@ -820,7 +823,7 @@ setTimeout(drawCons,1500);
  window.__planetHit=ray=>{const scen=(window.__planets||[]).map(g=>g.userData.body).concat(window.__moon?[window.__moon.userData.body]:[]);const h=ray.intersectObjects(col.map(c=>c.body).concat(col.flatMap(c=>c.moons),scen))[0];if(!h)return false;{const cc=col.find(c=>c.body===h.object||c.moons.includes(h.object));if(cc){openP(cc.p);return true}}if(scen.includes(h.object)){const hp=(window.__planets||[]).find(g=>g.userData.home&&g.userData.body===h.object);if(hp){openP({name:'lipyourzip',home:1,pieces:ART.map(a=>a.slug)});return true}openOv2($('cl'));return true}const c=col.find(c=>c.body===h.object||c.moons.includes(h.object));openP(c.p);return true};
  function openP(p){if(curP!==p)inOpen=false;curP=p;drawO();drawIn();loadIn();{const mine=!!(p.id&&myKeyPlanet()===p.id);$('pvMy').hidden=!!p.home||!p.id||mine;$('pvE').hidden=!mine}drawProfile(p);$('pvT').textContent=p.name;$('pvS').textContent=p.home?'Home planet of lipyourzipart. Every piece in this universe started here.':(p.owner?'Claimed by '+p.owner+'. ':'')+'Pieces that found them:';
   const ps=(p.pieces||[]).map(sl=>ART.find(a=>a.slug===sl)).filter(Boolean);
-  $('pvL').innerHTML=ps.length?ps.map(a=>`<a href="#${a.slug}" data-sl="${a.slug}"><img src="${a.img}" alt="">${esc(a.t)}</a>`).join(''):'<p class="empty">No pieces yet. Still waiting to be found.</p>';openOv2($('pv'))}
+  $('pvL').innerHTML=ps.length?ps.map(a=>`<a href="#${a.slug}" data-sl="${a.slug}"><img src="${a.img}" alt="" onerror="${imgFb}">${esc(a.t)}</a>`).join(''):'<p class="empty">No pieces yet. Still waiting to be found.</p>';openOv2($('pv'))}
  $('pvL').addEventListener('click',e=>{const a=e.target.closest('a[data-sl]');if(!a)return;e.preventDefault();closeOv2($('pv'));const q=pieces.find(q=>q.a.slug===a.dataset.sl);if(q)go(q.i)});
  let lastF=null;function openOv2(o){lastF=document.activeElement;document.querySelectorAll('.ov.on').forEach(x=>x.classList.remove('on'));o.classList.add('on');stopTour();setTimeout(()=>o.querySelector('.x').focus(),30)}
  function closeOv2(o){o.classList.remove('on');lastF&&lastF.focus&&lastF.focus()}
@@ -1021,8 +1024,8 @@ setTimeout(drawCons,1500);
   pieces.forEach((p,i)=>L.push({k:'piece',i,name:p.a.t,sub:'piece · '+p.a.no,img:p.a.img}));return L}
  function draw(){const q=nrm(inp.value.trim());if(!q){const all=items(),pick=a=>a.length?a[Math.floor(Math.random()*a.length)]:null,gx=all.filter(o=>o.k==='galaxy'&&!o.g.home),pl=all.filter(o=>o.k==='planet'),pc=all.filter(o=>o.k==='piece');
   const S=[pick(gx)||all.find(o=>o.k==='galaxy'),pick(pl),pc[0],pick(pc.slice(1))].filter(Boolean);
-  out._L=S;out.innerHTML='<p class="empty" style="margin:2px 0 6px">Type a galaxy, a planet or someone’s name. Or wander:</p>'+S.map((o,j)=>`<button class="sri" data-j="${j}">${o.img?`<img src="${o.img}" alt="">`:`<i style="background:${o.col}">${o.k==='home'?'⌂':o.k==='galaxy'?'✦':'●'}</i>`}<span><b>${o.name.replace(/[&<>"]/g,'')}</b><small>${o.k==='galaxy'?'visit this galaxy':o.k==='planet'?'visit this planet':o.i===0?'the newest piece':'a piece to find'}</small></span></button>`).join('');return}const ord={galaxy:0,home:1,planet:1,piece:3},L=items().filter(o=>nrm(o.name).includes(q)||nrm(o.sub).includes(q)).sort((a,b)=>(ord[a.k]??2)-(ord[b.k]??2));
-  out.innerHTML=L.length?L.slice(0,40).map((o,j)=>`<button class="sri" data-j="${j}">${o.img?`<img src="${o.img}" alt="">`:`<i style="background:${o.col}">${o.k==='home'?'⌂':o.k==='galaxy'?'✦':'●'}</i>`}<span><b>${o.name.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</b><small>${o.sub.replace(/[&<>"]/g,'')}</small></span></button>`).join(''):'<p class="empty">Nothing found. Maybe it is still lost.</p>';out._L=L}
+  out._L=S;out.innerHTML='<p class="empty" style="margin:2px 0 6px">Type a galaxy, a planet or someone’s name. Or wander:</p>'+S.map((o,j)=>`<button class="sri" data-j="${j}">${o.img?`<img src="${o.img}" alt="" onerror="${imgFb}">`:`<i style="background:${o.col}">${o.k==='home'?'⌂':o.k==='galaxy'?'✦':'●'}</i>`}<span><b>${o.name.replace(/[&<>"]/g,'')}</b><small>${o.k==='galaxy'?'visit this galaxy':o.k==='planet'?'visit this planet':o.i===0?'the newest piece':'a piece to find'}</small></span></button>`).join('');return}const ord={galaxy:0,home:1,planet:1,piece:3},L=items().filter(o=>nrm(o.name).includes(q)||nrm(o.sub).includes(q)).sort((a,b)=>(ord[a.k]??2)-(ord[b.k]??2));
+  out.innerHTML=L.length?L.slice(0,40).map((o,j)=>`<button class="sri" data-j="${j}">${o.img?`<img src="${o.img}" alt="" onerror="${imgFb}">`:`<i style="background:${o.col}">${o.k==='home'?'⌂':o.k==='galaxy'?'✦':'●'}</i>`}<span><b>${o.name.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</b><small>${o.sub.replace(/[&<>"]/g,'')}</small></span></button>`).join(''):'<p class="empty">Nothing found. Maybe it is still lost.</p>';out._L=L}
  out.addEventListener('click',e=>{const b=e.target.closest('.sri');if(!b)return;const o=out._L[+b.dataset.j];ov.classList.remove('on');stopTour();
   if(o.k==='galaxy'){if(o.g.home){goHome();setTimeout(()=>window.__openG(o.g),1500)}else if(o.g._c&&window.__flyTo){const t=new THREE.Object3D();t.position.copy(o.g._c);window.__flyTo(t,9);setTimeout(()=>window.__openG(o.g),1800)}else window.__openG(o.g);return}
   if(o.k==='home')goHome();else if(o.k==='piece')go(o.i);else if(o.c&&window.__flyTo){window.__flyTo(o.c.g,o.c.r);setTimeout(()=>window.__openP&&window.__openP(o.c.p),1800)}});
