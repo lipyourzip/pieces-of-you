@@ -36,6 +36,7 @@ button.p{background:#141414;color:#f4f1ea}button.d{border-color:#a3261b;color:#a
 <h1>Planets</h1><p class="sub">Approve who gets a planet. Every planet is designed by luck and their words, and no two look alike.</p>
 <h2>📌 The Board</h2><div class="card one"><div><label>Post for everyone (events, news…)</label><textarea id="bdT" maxlength="280" placeholder="Open studio this Saturday, 18:00 ✦"></textarea><div class="row"><button class="p" id="bdP">Post to the Board</button><span class="meta" id="bdC">0 / 280</span></div></div></div>
 <h2>Messages <span id="newN" class="nb"></span></h2><div id="msgs"><p class="empty">Loading…</p></div>
+<h2>Galaxies waiting</h2><div id="gxs"><p class="empty">Loading…</p></div>
 <h2>Planets waiting</h2><div id="claims"><p class="empty">Loading…</p></div>
 <h2>In the galaxy</h2><div id="planets"><p class="empty">Loading…</p></div>
 <p class="sub" style="margin-top:30px"><a href="./" style="color:#cfcac0">open the galaxy</a> · <a href="#" id="out" style="color:#cfcac0">lock this page</a></p>
@@ -174,10 +175,21 @@ $('msgs').addEventListener('click',async e=>{const rb=e.target.closest('button[d
  if(db){if(!db.dataset.sure){db.dataset.sure=1;db.textContent='sure?';return}db.disabled=true;try{await rpc('admin_delete_note',{p_secret:SEC,p_id:db.dataset.del});toast('Deleted');loadMsgs()}catch(_){toast('Could not delete');db.disabled=false}}});
 $('bdT').addEventListener('input',()=>{$('bdC').textContent=$('bdT').value.length+' / 280'});
 $('bdP').onclick=async()=>{const body=$('bdT').value.trim();if(!body)return;$('bdP').disabled=true;try{await rpc('admin_post',{p_secret:SEC,p_piece:'board',p_parent:null,p_body:body});$('bdT').value='';$('bdC').textContent='0 / 280';toast('On the Board ✦');loadMsgs()}catch(_){toast('Could not post. Did you run admin-notes.sql?')}$('bdP').disabled=false};
+// ---- planet keys ----
+function showKey(name,owner,key){const ig=(owner||'').trim().startsWith('@')?owner.trim().slice(1):'';const msg=`Your planet ${name} is up in Lost & Found – YOU ✦ Open lipyourzipart.com/gallery, tap your planet, then "this is my planet" and enter your key: ${key}`;
+ const d=document.createElement('div');d.className='card one';d.innerHTML=`<div><b style="font-size:18px">Key for ${esc(name)}</b><p class="sub" style="color:#6b665d;margin:6px 0">Send this to ${esc(owner||'them')}. It is shown only now.</p><div class="wish" style="font-size:22px;letter-spacing:.08em;text-align:center"><b>${esc(key)}</b></div><div class="row"><button class="p" data-cp>Copy the message</button>${ig?`<a class="b" href="https://ig.me/m/${encodeURIComponent(ig)}" target="_blank" rel="noopener">Open DM</a>`:''}<button data-x>Done</button></div></div>`;
+ $('app').insertBefore(d,$('app').children[2]);d.scrollIntoView({behavior:'smooth'});d.querySelector('[data-cp]').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('Copied ✦ paste it in the DM')}catch(_){prompt('Copy this:',msg)}};d.querySelector('[data-x]').onclick=()=>d.remove()}
+// ---- galaxies ----
+let gxs=[];
+async function loadGx(){try{gxs=await rpc('admin_galaxies',{p_secret:SEC})}catch(e){gxs=null}drawGx()}
+function drawGx(){const box=$('gxs');if(gxs===null){box.innerHTML='<p class="empty">Could not load. Did you run galaxies.sql?</p>';return}if(!gxs.length){box.innerHTML='<p class="empty">No galaxy requests.</p>';return}
+ box.innerHTML=gxs.map(g=>`<div class="card one" data-id="${g.id}"><div><b style="font-size:20px"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${esc(g.color||'#7a3df0')};margin-right:8px"></span>${esc(g.name)}</b><div class="meta">by ${esc(g.founder_name||'?')} ${esc(g.founder_owner||'')} · ${new Date(g.created_at).toLocaleString()}</div>${g.manifesto?`<div class="wish">“${esc(g.manifesto)}”</div>`:''}<div class="row"><button class="p" data-a="ok">Approve galaxy</button><button class="d" data-a="no">Not now</button></div></div></div>`).join('')}
+$('gxs').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.card').dataset.id;if(b.dataset.a==='no'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='sure?';return}
+ b.disabled=true;try{await rpc('admin_decide_galaxy',{p_secret:SEC,p_id:id,p_ok:b.dataset.a==='ok'});toast(b.dataset.a==='ok'?'Galaxy is open ✦':'Set aside');loadGx();loadAll()}catch(_){toast('Could not do that');b.disabled=false}});
 // ---- data ----
 let planets=[],claims=[],rolls={};
 const takenSigs=except=>planets.filter(p=>p.design&&p.id!==except).map(p=>PD.sig(p.design)).concat(claims.filter(c=>c.id!==except&&c._d).map(c=>PD.sig(c._d)));
-async function loadAll(){loadMsgs();
+async function loadAll(){loadMsgs();loadGx();
  try{claims=await rpc('admin_claims',{p_secret:SEC})}catch(e){if(/nope/.test(e.message)){lock('Wrong passphrase');return}claims=[];$('claims').innerHTML='<p class="empty">Could not load. Did you run planet-claims.sql?</p>'}
  try{const r=await fetch(URL+'/rest/v1/planets?select=*&order=created_at.desc',{headers:{apikey:KEY}});planets=r.ok?await r.json():[]}catch(e){planets=[]}
  claims.forEach(c=>{c._d=PD.unique(c.id+':'+(rolls[c.id]||0),c.wish,takenSigs(c.id),c.color)});
@@ -193,21 +205,21 @@ function drawClaims(){const box=$('claims');if(!claims.length){box.innerHTML='<p
  box.querySelectorAll('.card').forEach(el=>{const c=claims.find(x=>x.id===el.dataset.id);preview(el.querySelector('canvas'),c._d)})}
 function drawPlanets(){const box=$('planets');if(!planets.length){box.innerHTML='<p class="empty">No planets yet.</p>';return}
  box.innerHTML=planets.map(p=>`<div class="card" data-id="${p.id}"><canvas class="pv"></canvas><div>
-  <b style="font-size:20px">${esc(p.name)}</b><div class="meta">${esc(p.owner||'')}${p.wish?' · “'+esc(p.wish)+'”':''}</div>
+  <b style="font-size:20px">${esc(p.name)}</b><div class="meta">${esc(p.owner||'')}${p.wish?' · “'+esc(p.wish)+'”':''}</div>${p.bio?`<div class="wish">${esc(p.bio)}</div>`:''}
   ${p.design?`<div class="tags">${tagsOf(p.design).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>`:''}
   <label>Pieces they collected (each becomes a moon)</label><div class="pcs">${ART.map(a=>`<label><input type="checkbox" value="${a.slug}" ${(p.pieces||[]).includes(a.slug)?'checked':''}>${esc(a.t)}</label>`).join('')}</div>
-  <div class="row"><button class="p" data-a="save">Save pieces</button><button data-a="reroll">🎲 New design</button>${(p.owner||'').startsWith('@')?`<a class="b" href="https://ig.me/m/${encodeURIComponent(p.owner.slice(1))}" target="_blank" rel="noopener">DM</a>`:''}<button class="d" data-a="del">Remove</button></div></div></div>`).join('');
+  <div class="row"><button class="p" data-a="save">Save pieces</button><button data-a="reroll">🎲 New design</button><button data-a="key">🔑 New key</button>${(p.owner||'').startsWith('@')?`<a class="b" href="https://ig.me/m/${encodeURIComponent(p.owner.slice(1))}" target="_blank" rel="noopener">DM</a>`:''}<button class="d" data-a="del">Remove</button></div></div></div>`).join('');
  box.querySelectorAll('.card').forEach(el=>{const p=planets.find(x=>x.id===el.dataset.id);const cv=el.querySelector('canvas');if(p.design&&p.design.motif)preview(cv,p.design);else{const g=cv.getContext('2d');cv.width=cv.height=300;g.fillStyle='#9b978f';g.font='22px sans-serif';g.textAlign='center';g.fillText('classic look',150,155)}})}
 $('claims').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const el=b.closest('.card'),c=claims.find(x=>x.id===el.dataset.id);
  if(b.dataset.a==='roll'){rolls[c.id]=(rolls[c.id]||0)+1;c._d=PD.unique(c.id+':'+rolls[c.id]+':'+Date.now(),c.wish,takenSigs(c.id),c.color);drawClaims();return}
  if(b.dataset.a==='no'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='sure?';return}b.disabled=true;try{await rpc('reject_claim',{p_secret:SEC,p_id:c.id});toast('Set aside');loadAll()}catch(_){toast('Could not do that');b.disabled=false}return}
  if(b.dataset.a==='ok'){b.disabled=true;b.textContent='…';const name=el.querySelector('[data-f=name]').value,owner=el.querySelector('[data-f=owner]').value;
-  try{await rpc('approve_claim',{p_secret:SEC,p_id:c.id,p_name:name,p_owner:owner,p_design:c._d});toast(name+' is in the galaxy ✦');
-   if(owner.trim().startsWith('@'))setTimeout(()=>{if(confirm('Send '+owner.trim()+' a DM that their planet is up?'))open('https://ig.me/m/'+encodeURIComponent(owner.trim().slice(1)),'_blank')},400);loadAll()}
+  try{const pid=await rpc('approve_claim',{p_secret:SEC,p_id:c.id,p_name:name,p_owner:owner,p_design:c._d});let key='';try{key=await rpc('admin_planet_key',{p_secret:SEC,p_id:pid})}catch(_){}toast(name+' is in the galaxy ✦');if(key)showKey(name,owner,key);loadAll()}
   catch(_){toast('Could not approve');b.disabled=false;b.textContent='Approve'}}});
 $('planets').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const el=b.closest('.card'),p=planets.find(x=>x.id===el.dataset.id);
  if(b.dataset.a==='save'){const pcs=[...el.querySelectorAll('.pcs input:checked')].map(i=>i.value);b.disabled=true;try{await rpc('admin_update_planet',{p_secret:SEC,p_id:p.id,p_pieces:pcs,p_design:null});toast('Saved ✦');loadAll()}catch(_){toast('Could not save');b.disabled=false}return}
  if(b.dataset.a==='reroll'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='new design? tap again';return}const d=PD.unique(p.id+':'+Date.now(),p.wish,takenSigs(p.id),p.design&&p.design.color);b.disabled=true;try{await rpc('admin_update_planet',{p_secret:SEC,p_id:p.id,p_pieces:null,p_design:d});toast('New look ✦');loadAll()}catch(_){toast('Could not save');b.disabled=false}return}
+ if(b.dataset.a==='key'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='new key? old one stops working';return}b.disabled=true;try{const k=await rpc('admin_planet_key',{p_secret:SEC,p_id:p.id});showKey(p.name,p.owner,k)}catch(_){toast('Could not make a key. Did you run galaxies.sql?')}b.disabled=false;b.textContent='🔑 New key';delete b.dataset.sure;return}
  if(b.dataset.a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='remove for good?';return}b.disabled=true;try{await rpc('admin_delete_planet',{p_secret:SEC,p_id:p.id});toast('Removed');loadAll()}catch(_){toast('Could not remove');b.disabled=false}}});
 function lock(msg){$('app').hidden=true;$('lock').hidden=false;$('pwE').textContent=msg||'';try{localStorage.removeItem('myg_admin')}catch(e){}SEC=''}
 $('go').onclick=()=>{SEC=$('pw').value.trim();if(!SEC)return;try{localStorage.setItem('myg_admin',SEC)}catch(e){}$('lock').hidden=true;$('app').hidden=false;loadAll()};
