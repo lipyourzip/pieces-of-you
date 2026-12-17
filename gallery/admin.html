@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Planets · approve</title>
+<style>
+@font-face{font-family:PiecesFlow;font-weight:400;src:url(PiecesFlow-400.ttf) format("truetype");font-display:swap}
+@font-face{font-family:PiecesFlow;font-weight:700;src:url(PiecesFlow-700.ttf) format("truetype");font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#05051a;color:#f4f1ea;font:16px/1.45 PiecesFlow,ui-rounded,system-ui,sans-serif;padding:18px 14px 60px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:28px 0 10px;color:#cfcac0}
+.sub{color:#9b978f;font-size:14px;margin:0 0 14px}
+.card{background:#f4f1ea;color:#141414;border-radius:18px;padding:16px;margin:0 0 14px;display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start}
+@media(max-width:520px){.card{grid-template-columns:1fr}.card canvas{justify-self:center}}
+canvas.pv{width:150px;height:150px;border-radius:14px;background:radial-gradient(circle at 50% 50%,#14143a,#05051a)}
+.card label{display:block;font-size:12px;color:#6b665d;margin:6px 0 2px}
+.card input{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid #14141430;border-radius:10px;background:#fff;color:#141414}
+.wish{font-size:15px;margin:8px 0;padding:8px 10px;background:#14141410;border-radius:10px}
+.meta{font-size:13px;color:#6b665d}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,a.b{font:inherit;font-size:15px;min-height:42px;padding:0 16px;border-radius:99px;border:1.5px solid #141414;background:transparent;color:#141414;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.p{background:#141414;color:#f4f1ea}button.d{border-color:#a3261b;color:#a3261b}button:disabled{opacity:.4}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tags span{font-size:12px;background:#14141412;border-radius:99px;padding:2px 9px}
+.pcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pcs label{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;margin:0;font-size:14px;color:#141414;background:#14141410;border-radius:99px;padding:4px 10px}
+.empty{color:#9b978f}
+.card.one{grid-template-columns:1fr}.card textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid #14141430;border-radius:10px;min-height:80px;color:#141414}.th{background:#f4f1ea;color:#141414;border-radius:18px;padding:14px 16px;margin:0 0 12px}.th.new{box-shadow:0 0 0 3px #f2d04b}.th .wh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6b665d}.nt{padding:8px 0;border-top:1px dashed #14141426}.nt:first-of-type{border-top:0}.nt.rp{margin-left:16px;border-left:2px solid #14141420;padding-left:10px;border-top:0}.nt b{font-size:14px}.nt.me b{color:#7a3df0}.nt p{margin:2px 0;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}.nt .x{font-size:12px;min-height:28px;padding:0 10px;border-color:#a3261b55;color:#a3261b;margin-left:6px}.rbox{display:flex;gap:8px;margin-top:8px}.rbox input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 12px;border:1.5px solid #14141430;border-radius:99px;background:#fff;color:#141414}.nb{font-size:13px;background:#f2d04b;color:#111;border-radius:99px;padding:2px 9px;vertical-align:middle}.nb:empty{display:none}#lock{max-width:380px;margin:12vh auto;text-align:center}#lock input{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:0;margin:12px 0}
+#lock button{background:#f4f1ea;color:#111;border:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#f4f1ea;color:#111;border-radius:99px;padding:10px 18px;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="lock" hidden><h1>Planets</h1><p class="sub">Your passphrase</p><input id="pw" type="password" autocomplete="current-password"><button id="go">Open</button><p class="sub" id="pwE"></p></div>
+<main id="app" hidden>
+<h1>Planets</h1><p class="sub">Approve who gets a planet. Every planet is designed by luck and their words, and no two look alike.</p>
+<h2>📌 The Board</h2><div class="card one"><div><label>Post for everyone (events, news…)</label><textarea id="bdT" maxlength="280" placeholder="Open studio this Saturday, 18:00 ✦"></textarea><div class="row"><button class="p" id="bdP">Post to the Board</button><span class="meta" id="bdC">0 / 280</span></div></div></div>
+<h2>Messages <span id="newN" class="nb"></span></h2><div id="msgs"><p class="empty">Loading…</p></div>
+<h2>Planets waiting</h2><div id="claims"><p class="empty">Loading…</p></div>
+<h2>In the galaxy</h2><div id="planets"><p class="empty">Loading…</p></div>
+<p class="sub" style="margin-top:30px"><a href="./" style="color:#cfcac0">open the galaxy</a> · <a href="#" id="out" style="color:#cfcac0">lock this page</a></p>
+</main>
+<div id="toast"></div>
+<script>
+// ---------- planet designer: every planet different, wishes respected ----------
+window.PD=(()=>{
+ const KW=[
+  [/spiral|swirl|girdap|sarmal|helez/i,{motif:'spiral'}],
+  [/stripe|band|çizgi|cizgi|şerit|serit/i,{motif:'stripes'}],
+  [/polka|dot|spot|benek|nokta|puant/i,{motif:'dots'}],
+  [/star|yıldız|yildiz|sparkle|ışıltı/i,{motif:'stars'}],
+  [/heart|kalp|love|aşk|ask\b/i,{motif:'hearts'}],
+  [/wave|dalga/i,{motif:'waves'}],
+  [/sea|ocean|deniz|okyanus|water|\bsu\b/i,{base:'ocean',hue:205}],
+  [/fire|ateş|ates|lava|volcan|volkan|flame|alev/i,{base:'lava',glow:1,hue:16}],
+  [/ice|buz|snow|\bkar\b|frozen|frost/i,{base:'ice',hue:195,sat:.35}],
+  [/flower|çiçek|cicek|bloom|petal|bahar/i,{motif:'flowers'}],
+  [/marble|mermer|crack|çatlak|catlak|stone|taş|tas\b/i,{motif:'marble'}],
+  [/cloud|bulut|storm|fırtına|firtina|mist|sis/i,{motif:'clouds'}],
+  [/zigzag|lightning|şimşek|simsek/i,{motif:'zigzag'}],
+  [/ring|halka|saturn|satürn/i,{ring:1}],
+  [/moon|\bay\b|uydu/i,{moon:1}],
+  [/rainbow|gökkuşağı|gokkusagi|pride/i,{rainbow:1}],
+  [/red|kırmızı|kirmizi/i,{hue:355}],[/pink|pembe/i,{hue:330}],[/purple|\bmor\b|lilac|lila|violet/i,{hue:275}],
+  [/blue|mavi|navy|lacivert/i,{hue:222}],[/teal|turquoise|turkuaz/i,{hue:178}],[/green|yeşil|yesil|forest|orman/i,{hue:130}],
+  [/yellow|sarı|sari|sun\b|güneş|gunes/i,{hue:50}],[/orange|turuncu/i,{hue:28}],
+  [/gold|altın|altin/i,{hue:44,sat:.75,metal:1}],[/silver|gümüş|gumus/i,{hue:220,sat:.08,lit:.72,metal:1}],
+  [/black|siyah|dark|karanlık|karanlik|night|gece/i,{lit:.2}],[/white|beyaz|pale|soluk/i,{lit:.85,sat:.18}]
+ ];
+ const MOTIFS=['spiral','stripes','dots','stars','hearts','waves','flowers','marble','clouds','swirls','zigzag','none'];
+ const BASES=['gas','solid','gradient','ocean','gas','marbled'];
+ function rng(seed){let s=(seed>>>0)%2147483646+1;return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+ function hash(str){let h=2166136261;for(const c of String(str))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+ function design(seed,wish){const r=rng(seed),w=String(wish||''),d={seed:seed>>>0,v:1},hues=[];
+  KW.forEach(([re,o])=>{if(re.test(w))Object.entries(o).forEach(([k,v])=>{if(k==='hue')hues.push(v);else if(d[k]===undefined)d[k]=v})});
+  if(!d.motif)d.motif=MOTIFS[Math.floor(r()*MOTIFS.length)];
+  if(!d.base)d.base=BASES[Math.floor(r()*BASES.length)];
+  const h0=hues.length?hues[0]:Math.floor(r()*360);
+  d.hue=Math.round((h0+(r()-.5)*(hues.length?14:0)+360)%360);
+  d.hue2=hues.length>1?hues[1]:Math.round((d.hue+[32,150,180,210,328,60,90][Math.floor(r()*7)])%360);
+  if(d.sat===undefined)d.sat=+(.45+r()*.4).toFixed(2);
+  if(d.lit===undefined)d.lit=+(.4+r()*.2).toFixed(2);
+  if(d.ring===undefined)d.ring=r()<.3?1:0;
+  if(!d.moon)d.moon=r()<.2?1:0;
+  d.tilt=+((r()-.5)*1.1).toFixed(2);d.size=+(1.9+r()*1.3).toFixed(2);d.scale=+(.7+r()*.8).toFixed(2);
+  d.turns=2+Math.floor(r()*4);d.count=3+Math.floor(r()*6);
+  return d}
+ // two planets look alike when motif, base, colour family and ring all match
+ function sig(d){return[d.motif,d.base,Math.round((d.rainbow?999:d.hue)/30)%13,d.ring?1:0].join('|')}
+ function unique(seedBase,wish,taken){const T=new Set(taken||[]);let first=null;
+  for(let k=0;k<120;k++){const d=design(hash(seedBase+':'+k),wish);first=first||d;if(!T.has(sig(d)))return d}return first}
+ const hsl=(h,s,l,a=1)=>`hsla(${Math.round(((h%360)+360)%360)},${Math.round(Math.max(0,Math.min(1,s))*100)}%,${Math.round(Math.max(0,Math.min(1,l))*100)}%,${a})`;
+ function paint(g,W,H,d){const r=rng((d.seed^0x9e3779)>>>0),h1=d.hue,h2=d.hue2,s=d.sat,l=d.lit,RB=d.rainbow;
+  // ---- base ----
+  if(d.base==='gas'){for(let y=0;y<H;y++){const t=y/H,k=Math.sin(t*(5+d.count)*3.1+Math.sin(t*23)*1.3)*.5+.5;g.fillStyle=RB?hsl(t*360,.7,.5+k*.15):hsl(k>.5?h1:h2,s*(.7+k*.3),l*(.75+k*.45));g.fillRect(0,y,W,1)}
+   g.globalAlpha=.12;for(let i=0;i<200;i++){g.fillStyle=hsl(r()<.5?h1:h2,s,l*1.2);g.beginPath();g.ellipse(r()*W,r()*H,20+r()*120,2+r()*7,0,0,7);g.fill()}g.globalAlpha=1}
+  else if(d.base==='gradient'){const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,RB?hsl(0,.7,.55):hsl(h1,s,l));gr.addColorStop(.5,RB?hsl(160,.7,.55):hsl((h1+h2)/2,s,l*1.05));gr.addColorStop(1,RB?hsl(300,.7,.55):hsl(h2,s,l*.9));g.fillStyle=gr;g.fillRect(0,0,W,H)}
+  else if(d.base==='lava'){g.fillStyle=hsl(h1,.5,.08);g.fillRect(0,0,W,H);for(let i=0;i<500;i++){g.fillStyle=hsl(h1,.4,.12+r()*.1,.5);g.beginPath();g.arc(r()*W,r()*H,3+r()*24,0,7);g.fill()}
+   g.strokeStyle=hsl(h1,1,.55);g.shadowColor=hsl(h1+25,1,.6);g.shadowBlur=10;for(let i=0;i<60;i++){g.lineWidth=1+r()*3;g.beginPath();let x=r()*W,y=r()*H;g.moveTo(x,y);for(let k=0;k<9;k++){x+=(r()-.5)*70;y+=(r()-.5)*40;g.lineTo(x,y)}g.stroke()}g.shadowBlur=0}
+  else if(d.base==='ice'){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,hsl(h1,.3,.94));gr.addColorStop(.5,hsl(h1,s,Math.max(l,.6)));gr.addColorStop(1,hsl(h1,.3,.94));g.fillStyle=gr;g.fillRect(0,0,W,H);
+   g.strokeStyle=hsl(h1+10,.5,.35,.45);for(let i=0;i<120;i++){g.lineWidth=.5+r()*1.5;g.beginPath();let x=r()*W,y=r()*H;g.moveTo(x,y);for(let k=0;k<6;k++){x+=(r()-.5)*90;y+=(r()-.5)*60;g.lineTo(x,y)}g.stroke()}}
+  else if(d.base==='ocean'){g.fillStyle=hsl(h1,s,l*.75);g.fillRect(0,0,W,H);for(let i=0;i<40;i++){const x=r()*W,y=H*.15+r()*H*.7;g.fillStyle=hsl(h2,s*.8,l*1.05);g.beginPath();for(let k=0;k<9;k++){const a=k/9*6.283,rr=15+r()*55;g.lineTo(x+Math.cos(a)*rr*1.6,y+Math.sin(a)*rr)}g.fill()}
+   g.fillStyle='rgba(255,255,255,.85)';g.fillRect(0,0,W,H*.06);g.fillRect(0,H*.94,W,H*.06)}
+  else if(d.base==='marbled'){g.fillStyle=hsl(h1,s*.8,l);g.fillRect(0,0,W,H);for(let i=0;i<14;i++){g.strokeStyle=hsl(h2,s,l*1.25,.35);g.lineWidth=6+r()*22;g.beginPath();let x=r()*W,y=r()*H;g.moveTo(x,y);for(let k=0;k<8;k++){g.quadraticCurveTo(x+(r()-.5)*160,y+(r()-.5)*90,x+=(r()-.5)*180,y+=(r()-.5)*70)}g.stroke()}}
+  else{g.fillStyle=RB?hsl(h1,.7,.55):hsl(h1,s,l);g.fillRect(0,0,W,H);for(let i=0;i<300;i++){g.fillStyle=hsl(h1,s,l*(.8+r()*.45),.22);g.beginPath();g.arc(r()*W,r()*H,4+r()*30,0,7);g.fill()}}
+  // ---- motif ----
+  const fg=a=>RB?hsl(r()*360,.85,.72,a):hsl(h2,Math.min(1,s+.15),Math.min(.92,l+.28),a),n=d.count,S=d.scale;
+  const wrap=f=>{for(const dx of[-W,0,W]){g.save();g.translate(dx,0);f();g.restore()}};
+  const spark=(x,y,z)=>{g.beginPath();g.moveTo(x,y-z);g.quadraticCurveTo(x,y,x+z,y);g.quadraticCurveTo(x,y,x,y+z);g.quadraticCurveTo(x,y,x-z,y);g.quadraticCurveTo(x,y,x,y-z);g.fill()};
+  const heart=(x,y,z)=>{g.beginPath();g.moveTo(x,y+z*.35);g.bezierCurveTo(x-z,y-z*.4,x-z*.4,y-z*1.1,x,y-z*.45);g.bezierCurveTo(x+z*.4,y-z*1.1,x+z,y-z*.4,x,y+z*.35);g.fill()};
+  g.lineCap='round';g.lineJoin='round';
+  if(d.motif==='spiral'){for(let i=0;i<n;i++){const cx=(i+.5)*W/n+(r()-.5)*40,cy=H*.22+r()*H*.56,R=(34+r()*50)*S,dir=r()<.5?1:-1,lw=3.5+r()*4,c=fg(.95);
+    wrap(()=>{g.strokeStyle=c;g.lineWidth=lw;g.beginPath();for(let t=0;t<=1;t+=.004){const a=dir*t*d.turns*6.283,rr=R*t,x=cx+Math.cos(a)*rr*1.7,y=cy+Math.sin(a)*rr;t?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()})}}
+  else if(d.motif==='stripes'){const ang=(r()-.5)*.9,step=(26+r()*30)*S;g.save();g.translate(W/2,H/2);g.rotate(ang);g.strokeStyle=fg(.55);g.lineWidth=step*.35;for(let x=-W*1.5;x<W*1.5;x+=step){g.beginPath();g.moveTo(x,-H*2);g.lineTo(x,H*2);g.stroke()}g.restore()}
+  else if(d.motif==='dots'){const st=(36+r()*40)*S,rad=st*(.15+r()*.15);g.fillStyle=fg(.8);for(let y=st/2;y<H;y+=st)for(let x=0;x<W+st;x+=st){g.beginPath();g.arc(x+((y/st|0)%2?st/2:0),y,rad,0,7);g.fill()}}
+  else if(d.motif==='stars'){for(let i=0;i<n*10;i++){g.fillStyle=fg(.9);const x=r()*W,y=r()*H,z=(4+r()*12)*S;wrap(()=>spark(x,y,z))}}
+  else if(d.motif==='hearts'){for(let i=0;i<n*8;i++){g.fillStyle=fg(.85);const x=r()*W,y=H*.1+r()*H*.8,z=(8+r()*14)*S;wrap(()=>heart(x,y,z))}}
+  else if(d.motif==='waves'){g.lineWidth=(3+r()*5)*S;const amp=(8+r()*14)*S,fr=(2+Math.floor(r()*5))*2;for(let y=H*.12;y<H*.9;y+=(26+r()*16)*S){g.strokeStyle=fg(.6);g.beginPath();for(let x=0;x<=W;x+=6){const yy=y+Math.sin(x/W*Math.PI*fr)*amp;x?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}}
+  else if(d.motif==='flowers'){for(let i=0;i<n*5;i++){const x=r()*W,y=H*.12+r()*H*.76,z=(8+r()*12)*S,c=fg(.85),cc=hsl(h1+40,.8,.75);wrap(()=>{g.fillStyle=c;for(let k=0;k<5;k++){const a=k*1.2566;g.beginPath();g.ellipse(x+Math.cos(a)*z,y+Math.sin(a)*z,z*.75,z*.45,a,0,7);g.fill()}g.fillStyle=cc;g.beginPath();g.arc(x,y,z*.45,0,7);g.fill()})}}
+  else if(d.motif==='marble'){for(let i=0;i<n*3;i++){g.strokeStyle=fg(.5);g.lineWidth=.8+r()*2.5;g.beginPath();let x=r()*W,y=r()*H;g.moveTo(x,y);for(let k=0;k<10;k++){x+=(r()-.5)*80;y+=(r()-.5)*40;g.lineTo(x,y)}g.stroke()}}
+  else if(d.motif==='clouds'){for(let i=0;i<n*25;i++){g.fillStyle=`rgba(255,255,255,${.15+r()*.4})`;g.beginPath();g.ellipse(r()*W,r()*H,(20+r()*80)*S,(4+r()*12)*S,0,0,7);g.fill()}}
+  else if(d.motif==='swirls'){for(let i=0;i<n*6;i++){g.strokeStyle=fg(.6);g.lineWidth=1.5+r()*4;g.beginPath();const x=r()*W,y=r()*H,R=(10+r()*50)*S;g.arc(x,y,R,r()*6,r()*6+2+r()*2);g.stroke()}}
+  else if(d.motif==='zigzag'){g.lineWidth=(3+r()*4)*S;const st=(24+r()*20)*S,amp=st*.4;for(let y=H*.12;y<H*.9;y+=st*1.4){g.strokeStyle=fg(.65);g.beginPath();for(let x=0,k=0;x<=W+st;x+=st,k++)g.lineTo(x,y+(k%2?-amp:amp));g.stroke()}}
+  // soft poles
+  const pg=g.createLinearGradient(0,0,0,H);pg.addColorStop(0,'rgba(0,0,0,.25)');pg.addColorStop(.12,'rgba(0,0,0,0)');pg.addColorStop(.88,'rgba(0,0,0,0)');pg.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=pg;g.fillRect(0,0,W,H)}
+ function atmColor(d){return hsl(d.rainbow?280:d.hue2,.8,.72)}
+ function ringRGB(d){const c=document.createElement('canvas').getContext('2d');c.fillStyle=hsl(d.hue2,.45,.78);c.fillRect(0,0,1,1);const p=c.getImageData(0,0,1,1).data;return p[0]+','+p[1]+','+p[2]}
+ return{design,unique,sig,paint,hash,atmColor,ringRGB}
+})();
+
+</script>
+<script>
+const URL='https://enyurqbindylbzegzznl.supabase.co',KEY='sb_publishable_3Jd9Fwx53ZnrJ2kbfw83lg_D2JukT_G';
+const ART=[{"t": "gray + YOU", "slug": "gray-you"}, {"t": "Universe", "slug": "universe"}, {"t": "Rooted", "slug": "rooted"}, {"t": "Samsara", "slug": "samsara"}, {"t": "Current", "slug": "current"}, {"t": "Fool", "slug": "fool"}, {"t": "There", "slug": "there"}, {"t": "Shakti", "slug": "shakti"}, {"t": "Jester", "slug": "jester"}];
+const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let SEC='';try{SEC=localStorage.getItem('myg_admin')||''}catch(e){}
+const rpc=async(f,b)=>{const r=await fetch(URL+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(await r.text());return r.json()};
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2200)}
+// ---- planet preview (2D sphere) ----
+function preview(cv,d){const S=300;cv.width=cv.height=S;const g=cv.getContext('2d');g.clearRect(0,0,S,S);
+ const T=document.createElement('canvas');T.width=512;T.height=256;PD.paint(T.getContext('2d'),512,256,d);const td=T.getContext('2d').getImageData(0,0,512,256).data;
+ const R=S*.3*(d.size?Math.min(1.15,Math.max(.8,d.size/2.4)):1),cx=S/2,cy=S/2;
+ const ringC=PD.ringRGB(d),tilt=d.tilt||0;
+ const ring=(front)=>{if(!d.ring)return;g.save();g.translate(cx,cy);g.rotate(tilt*.6);g.strokeStyle=`rgba(${ringC},.75)`;
+  for(let k=0;k<6;k++){g.lineWidth=2.2;g.beginPath();g.ellipse(0,0,R*(1.45+k*.12),R*(1.45+k*.12)*.28,0,front?0:Math.PI,front?Math.PI:2*Math.PI);g.stroke()}g.restore()};
+ const glow=g.createRadialGradient(cx,cy,R*.9,cx,cy,R*1.35);glow.addColorStop(0,PD.atmColor(d).replace(/[\d.]+\)$/,'.45)'));glow.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=glow;g.fillRect(0,0,S,S);
+ ring(false);
+ const im=g.getImageData(0,0,S,S),o=im.data;
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){let nx=(x-cx)/R,ny=(y-cy)/R;const q=nx*nx+ny*ny;if(q>1)continue;
+  const c=Math.cos(tilt),s=Math.sin(tilt),rx=nx*c+ny*s,ry=-nx*s+ny*c,nz=Math.sqrt(1-q);
+  const lon=Math.atan2(rx,nz)+.6,lat=Math.asin(Math.max(-1,Math.min(1,ry)));const u=((lon/(2*Math.PI)+.5)%1+1)%1,v=lat/Math.PI+.5;
+  const ti=((Math.min(255,v*256|0))*512+(u*512|0))*4;const L=Math.max(.12,(-nx*.55-ny*.45+nz*.7))*1.15+(d.glow?.35:0);const i=(y*S+x)*4,a=Math.min(1,(1-Math.sqrt(q))*S*.05+.0);
+  o[i]=Math.min(255,td[ti]*L);o[i+1]=Math.min(255,td[ti+1]*L);o[i+2]=Math.min(255,td[ti+2]*L);o[i+3]=255*Math.min(1,a*4)}
+ g.putImageData(im,0,0);ring(true);
+ if(d.moon){g.fillStyle='#cfcac0';g.beginPath();g.arc(cx+R*1.35,cy-R*.75,R*.14,0,7);g.fill()}}
+const tagsOf=d=>[d.motif==='none'?'plain':d.motif,d.base,d.rainbow?'rainbow':'',d.ring?'rings':'',d.moon?'moon':'',d.glow?'glow':'',d.metal?'metal':''].filter(Boolean);
+// ---- messages ----
+const PT=slug=>slug==='guestbook'?'Let GO':slug==='board'?'The Board':((ART.find(a=>a.slug===slug)||{}).t||slug);
+const ago=t=>{const d=(Date.now()-new Date(t))/1000;return d<60?'just now':d<3600?Math.floor(d/60)+'m':d<86400?Math.floor(d/3600)+'h':Math.floor(d/86400)+'d'};
+let notes=[];
+async function loadMsgs(){try{const r=await fetch(URL+'/rest/v1/notes?select=id,piece,parent,name,body,is_artist,created_at&order=created_at.desc&limit=1000',{headers:{apikey:KEY}});notes=r.ok?await r.json():[]}catch(e){notes=[]}drawMsgs()}
+function drawMsgs(){let seen='';try{seen=localStorage.getItem('adm_seen')||''}catch(e){}
+ const tops=notes.filter(n=>!n.parent),reps=id=>notes.filter(n=>n.parent===id).sort((a,b)=>a.created_at<b.created_at?-1:1);
+ const last=t=>[t,...reps(t.id)].reduce((m,n)=>n.created_at>m?n.created_at:m,'');
+ const th=tops.map(t=>({t,r:reps(t.id),l:last(t)})).sort((a,b)=>a.l<b.l?1:-1).slice(0,60);
+ const isNew=x=>[x.t,...x.r].some(n=>!n.is_artist&&n.created_at>seen);
+ $('newN').textContent=th.filter(isNew).length?th.filter(isNew).length+' new':'';
+ const nt=(n,rp)=>`<div class="nt${rp?' rp':''}${n.is_artist?' me':''}"><b>${n.is_artist?'lipyourzipart ✦':esc(n.name||'someone')}</b> <span class="meta">${ago(n.created_at)}</span><button class="x" data-del="${n.id}">delete</button><p>${esc(n.body)}</p></div>`;
+ $('msgs').innerHTML=th.length?th.map(x=>`<div class="th${isNew(x)?' new':''}" data-id="${x.t.id}"><div class="wh">on ${esc(PT(x.t.piece))}</div>${nt(x.t,0)}${x.r.map(r=>nt(r,1)).join('')}<div class="rbox"><input maxlength="280" placeholder="reply as lipyourzipart ✦"><button class="p" data-rep="${x.t.id}">Reply</button></div></div>`).join(''):'<p class="empty">No messages yet.</p>';
+ try{localStorage.setItem('adm_seen',new Date().toISOString())}catch(e){}}
+$('msgs').addEventListener('click',async e=>{const rb=e.target.closest('button[data-rep]'),db=e.target.closest('button[data-del]');
+ if(rb){const inp=rb.parentElement.querySelector('input'),body=inp.value.trim();if(!body)return;rb.disabled=true;try{await rpc('admin_post',{p_secret:SEC,p_piece:null,p_parent:rb.dataset.rep,p_body:body});inp.value='';toast('Replied ✦');loadMsgs()}catch(_){toast('Could not reply');rb.disabled=false}return}
+ if(db){if(!db.dataset.sure){db.dataset.sure=1;db.textContent='sure?';return}db.disabled=true;try{await rpc('admin_delete_note',{p_secret:SEC,p_id:db.dataset.del});toast('Deleted');loadMsgs()}catch(_){toast('Could not delete');db.disabled=false}}});
+$('bdT').addEventListener('input',()=>{$('bdC').textContent=$('bdT').value.length+' / 280'});
+$('bdP').onclick=async()=>{const body=$('bdT').value.trim();if(!body)return;$('bdP').disabled=true;try{await rpc('admin_post',{p_secret:SEC,p_piece:'board',p_parent:null,p_body:body});$('bdT').value='';$('bdC').textContent='0 / 280';toast('On the Board ✦');loadMsgs()}catch(_){toast('Could not post. Did you run admin-notes.sql?')}$('bdP').disabled=false};
+// ---- data ----
+let planets=[],claims=[],rolls={};
+const takenSigs=except=>planets.filter(p=>p.design&&p.id!==except).map(p=>PD.sig(p.design)).concat(claims.filter(c=>c.id!==except&&c._d).map(c=>PD.sig(c._d)));
+async function loadAll(){loadMsgs();
+ try{claims=await rpc('admin_claims',{p_secret:SEC})}catch(e){if(/nope/.test(e.message)){lock('Wrong passphrase');return}claims=[];$('claims').innerHTML='<p class="empty">Could not load. Did you run planet-claims.sql?</p>'}
+ try{const r=await fetch(URL+'/rest/v1/planets?select=*&order=created_at.desc',{headers:{apikey:KEY}});planets=r.ok?await r.json():[]}catch(e){planets=[]}
+ claims.forEach(c=>{c._d=PD.unique(c.id+':'+(rolls[c.id]||0),c.wish,takenSigs(c.id))});
+ drawClaims();drawPlanets()}
+function drawClaims(){const box=$('claims');if(!claims.length){box.innerHTML='<p class="empty">Nobody is waiting right now.</p>';return}
+ box.innerHTML=claims.map(c=>`<div class="card" data-id="${c.id}"><canvas class="pv"></canvas><div>
+  <label>Planet name</label><input data-f="name" value="${esc(c.planet_name)}" maxlength="30">
+  <label>Shown as</label><input data-f="owner" value="${esc(c.owner)}" maxlength="40">
+  <div class="wish">${c.wish?'“'+esc(c.wish)+'”':'<i>no wish – all luck</i>'}</div>
+  <div class="meta">${new Date(c.created_at).toLocaleString()}${c.email?' · '+esc(c.email):''}</div>
+  <div class="tags">${tagsOf(c._d).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
+  <div class="row"><button data-a="roll">🎲 Roll again</button><button class="p" data-a="ok">Approve</button><button class="d" data-a="no">Not now</button></div></div></div>`).join('');
+ box.querySelectorAll('.card').forEach(el=>{const c=claims.find(x=>x.id===el.dataset.id);preview(el.querySelector('canvas'),c._d)})}
+function drawPlanets(){const box=$('planets');if(!planets.length){box.innerHTML='<p class="empty">No planets yet.</p>';return}
+ box.innerHTML=planets.map(p=>`<div class="card" data-id="${p.id}"><canvas class="pv"></canvas><div>
+  <b style="font-size:20px">${esc(p.name)}</b><div class="meta">${esc(p.owner||'')}${p.wish?' · “'+esc(p.wish)+'”':''}</div>
+  ${p.design?`<div class="tags">${tagsOf(p.design).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>`:''}
+  <label>Pieces they collected (each becomes a moon)</label><div class="pcs">${ART.map(a=>`<label><input type="checkbox" value="${a.slug}" ${(p.pieces||[]).includes(a.slug)?'checked':''}>${esc(a.t)}</label>`).join('')}</div>
+  <div class="row"><button class="p" data-a="save">Save pieces</button><button data-a="reroll">🎲 New design</button>${(p.owner||'').startsWith('@')?`<a class="b" href="https://ig.me/m/${encodeURIComponent(p.owner.slice(1))}" target="_blank" rel="noopener">DM</a>`:''}<button class="d" data-a="del">Remove</button></div></div></div>`).join('');
+ box.querySelectorAll('.card').forEach(el=>{const p=planets.find(x=>x.id===el.dataset.id);const cv=el.querySelector('canvas');if(p.design&&p.design.motif)preview(cv,p.design);else{const g=cv.getContext('2d');cv.width=cv.height=300;g.fillStyle='#9b978f';g.font='22px sans-serif';g.textAlign='center';g.fillText('classic look',150,155)}})}
+$('claims').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const el=b.closest('.card'),c=claims.find(x=>x.id===el.dataset.id);
+ if(b.dataset.a==='roll'){rolls[c.id]=(rolls[c.id]||0)+1;c._d=PD.unique(c.id+':'+rolls[c.id]+':'+Date.now(),c.wish,takenSigs(c.id));drawClaims();return}
+ if(b.dataset.a==='no'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='sure?';return}b.disabled=true;try{await rpc('reject_claim',{p_secret:SEC,p_id:c.id});toast('Set aside');loadAll()}catch(_){toast('Could not do that');b.disabled=false}return}
+ if(b.dataset.a==='ok'){b.disabled=true;b.textContent='…';const name=el.querySelector('[data-f=name]').value,owner=el.querySelector('[data-f=owner]').value;
+  try{await rpc('approve_claim',{p_secret:SEC,p_id:c.id,p_name:name,p_owner:owner,p_design:c._d});toast(name+' is in the galaxy ✦');
+   if(owner.trim().startsWith('@'))setTimeout(()=>{if(confirm('Send '+owner.trim()+' a DM that their planet is up?'))open('https://ig.me/m/'+encodeURIComponent(owner.trim().slice(1)),'_blank')},400);loadAll()}
+  catch(_){toast('Could not approve');b.disabled=false;b.textContent='Approve'}}});
+$('planets').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const el=b.closest('.card'),p=planets.find(x=>x.id===el.dataset.id);
+ if(b.dataset.a==='save'){const pcs=[...el.querySelectorAll('.pcs input:checked')].map(i=>i.value);b.disabled=true;try{await rpc('admin_update_planet',{p_secret:SEC,p_id:p.id,p_pieces:pcs,p_design:null});toast('Saved ✦');loadAll()}catch(_){toast('Could not save');b.disabled=false}return}
+ if(b.dataset.a==='reroll'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='new design? tap again';return}const d=PD.unique(p.id+':'+Date.now(),p.wish,takenSigs(p.id));b.disabled=true;try{await rpc('admin_update_planet',{p_secret:SEC,p_id:p.id,p_pieces:null,p_design:d});toast('New look ✦');loadAll()}catch(_){toast('Could not save');b.disabled=false}return}
+ if(b.dataset.a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='remove for good?';return}b.disabled=true;try{await rpc('admin_delete_planet',{p_secret:SEC,p_id:p.id});toast('Removed');loadAll()}catch(_){toast('Could not remove');b.disabled=false}}});
+function lock(msg){$('app').hidden=true;$('lock').hidden=false;$('pwE').textContent=msg||'';try{localStorage.removeItem('myg_admin')}catch(e){}SEC=''}
+$('go').onclick=()=>{SEC=$('pw').value.trim();if(!SEC)return;try{localStorage.setItem('myg_admin',SEC)}catch(e){}$('lock').hidden=true;$('app').hidden=false;loadAll()};
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('out').onclick=e=>{e.preventDefault();lock('')};
+if(SEC){$('app').hidden=false;loadAll()}else lock('');
+</script>
+</body>
+</html>
