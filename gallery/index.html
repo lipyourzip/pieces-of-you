@@ -90,7 +90,7 @@ body.intro #mini{opacity:0;pointer-events:none}
 #rpill{white-space:nowrap;position:fixed;left:50%;top:124px;transform:translateX(-50%);background:#f4f1ea;color:#111;border-radius:99px;padding:9px 18px;font-size:14px;z-index:6;display:none;box-shadow:0 6px 24px #0006}#rpill.on{display:block}
 .yours{margin-left:8px;font-size:11px;padding:2px 8px;border-radius:99px;background:#14141414;color:#141414}.onp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b665d;margin:16px 0 -6px}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#0000 0,#0000 40%,#000a 100%);transition:opacity 1.2s;z-index:5}
-#load div{text-align:center;padding:24px}#load b{display:block;font-size:clamp(44px,11vw,96px);font-weight:700;line-height:1;letter-spacing:.01em;text-shadow:0 0 40px #8a7cff55}#load i{display:block;font-style:normal;color:#cfcac0;font-size:clamp(15px,3.6vw,20px);margin:12px 0 30px}
+#load div{text-align:center;padding:24px}#load b{display:block;font-size:clamp(44px,11vw,96px);font-weight:700;line-height:1;letter-spacing:.01em;text-shadow:0 0 40px #8a7cff55}#load b{margin-bottom:34px}#load i{display:block;font-style:normal;color:#cfcac0;font-size:clamp(15px,3.6vw,20px);margin:16px 0 0;text-shadow:0 1px 10px #000}
 #load button{min-height:52px;padding:0 34px;border-radius:99px;background:var(--ink);color:#0b0b0b;font-weight:700;font-size:18px;transition:opacity .4s}#load button:disabled{opacity:.35}#load span{display:block;color:var(--dim);font-size:13px;margin-top:14px;min-height:1em}
 body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;pointer-events:none}#top,#nav,#tools,#hint{transition:opacity .8s}
 @media(max-width:600px){#top{padding:12px 12px}#top h1{font-size:19px}#top h1 span{font-size:12px}#top .tr{gap:6px}#top a{font-size:12px;padding:6px 10px}#tools{left:10px;top:96px;transform:none}#tools button{width:40px;height:40px;font-size:16px}#panel{left:12px;right:12px;width:auto;bottom:76px;padding:16px;max-height:52vh}#panel h2{font-size:26px}#panel p{font-size:15px;margin-bottom:12px}}
@@ -119,7 +119,7 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 <div class="ov" id="nr" role="dialog" aria-modal="true" aria-labelledby="nrT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
 <h3 id="nrT"></h3><p class="sub" id="nrS"></p><div id="nrL"></div><button class="wbtn" id="nrW">Leave a piece of – YOU</button></div></div>
 <aside id="panel" class="mini" aria-live="polite"><button class="more" id="more" aria-expanded="false">more</button><button class="x" id="close" aria-label="Close">×</button><h2 id="pt"></h2><div class="no" id="pn"></div><p id="pd"></p><div class="row" id="pl"></div></aside>
-<div id="load"><div><b>Lost &amp; Found<br>– YOU</b><i>a galaxy by lipyourzipart</i><button id="enter" disabled>get lost</button><span id="lp">hanging the art…</span></div></div>
+<div id="load"><div><b>Lost &amp; Found<br>– YOU</b><button id="enter" disabled>get lost</button><i>a galaxy by lipyourzipart</i><span id="lp">hanging the art…</span></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
