@@ -25,6 +25,7 @@ button,a.btn{font:inherit;color:inherit;cursor:pointer;border:0;text-decoration:
 #top .tr{display:flex;gap:8px;pointer-events:auto}#top a{pointer-events:auto;white-space:nowrap;color:var(--ink);font-size:14px;border:1px solid #ffffff40;border-radius:99px;padding:8px 14px}
 #nav{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:10px;align-items:center}
 #nav button{background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;min-width:48px;height:48px;padding:0 16px;font-size:18px;backdrop-filter:blur(8px)}
+#nav #lgB{white-space:nowrap;flex:none;background:#f4f1ea;color:#111;font-weight:700;font-size:16px;border-color:#f4f1ea;box-shadow:0 0 24px #8fb4ff88;display:inline-flex;align-items:center;gap:6px;animation:lgp 3s ease-in-out infinite}#lgN{font-style:normal;font-size:12px;background:#111;color:#f4f1ea;border-radius:99px;padding:1px 7px}#lgN:empty{display:none}@keyframes lgp{50%{box-shadow:0 0 34px #b59cffcc}}
 #nav button:focus-visible,#panel a:focus-visible,#panel button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #count{font-size:14px;color:var(--dim);min-width:70px;text-align:center}
 #hint{position:fixed;left:0;right:0;bottom:80px;text-align:center;color:var(--dim);font-size:13px;pointer-events:none;transition:opacity .8s}
@@ -89,7 +90,7 @@ body.intro #mini{opacity:0;pointer-events:none}
 .note{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:start}.note .reps{grid-column:1/-1}
 .nm{font-size:14px;margin-bottom:2px}.nm b{font-weight:700}.note.art .nm b{color:#7a3df0}
 .note .meta{display:flex;justify-content:flex-start;align-items:center;gap:2px;font-size:13px;color:#8a857b;margin-top:2px}.meta>span:first-child{margin-right:8px}
-.ib{flex:none;min-width:0;min-height:0;padding:0;width:36px;height:36px;display:inline-grid;place-items:center;border-radius:50%;color:#3a3732;background:none}.ib:hover{background:#1414140d}.ib.del{color:#8a2a2a}.ib.sure{width:auto;padding:0 10px;border-radius:99px;background:#8a2a2a;color:#fff;font-size:12px}
+.ib{flex:none;min-width:0;min-height:0;padding:0;width:36px;height:36px;display:inline-grid;place-items:center;border-radius:50%;color:#3a3732;background:none}.ib.ibl{width:auto;padding:0 10px 0 6px;border-radius:99px;display:inline-flex;gap:5px;font-size:13px;font-weight:700}.ib:hover{background:#1414140d}.ib.del{color:#8a2a2a}.ib.sure{width:auto;padding:0 10px;border-radius:99px;background:#8a2a2a;color:#fff;font-size:12px}
 .hb{flex:none;min-height:0;padding-left:0;padding-right:0;display:flex;flex-direction:column;align-items:center;min-width:40px;padding-top:6px;color:#3a3732;background:none}.hb i{font-style:normal;font-size:12px;color:#8a857b;min-height:14px}.hb.on{color:#e0245e}.hb:disabled{opacity:1}.hb.on svg{animation:pop .35s}
 @keyframes pop{50%{transform:scale(1.35)}}.edt{margin-left:6px;font-size:11px;color:#8a857b}
 #rpill{white-space:nowrap;position:fixed;left:50%;top:124px;transform:translateX(-50%);background:#f4f1ea;color:#111;border-radius:99px;padding:9px 18px;font-size:14px;z-index:6;display:none;box-shadow:0 6px 24px #0006}#rpill.on{display:block}
@@ -103,7 +104,7 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 <canvas id="c" aria-label="3D gallery"></canvas>
 <header id="top"><h1>Lost &amp; Found – YOU<span>a galaxy by lipyourzipart</span></h1></header>
 <div id="hint">Drag to look all around · tap a piece to fly to it · tap a planet to claim one</div>
-<nav id="nav"><button id="prev" aria-label="Previous piece">‹</button><span id="count"></span><button id="next" aria-label="Next piece">›</button></nav>
+<nav id="nav"><button id="prev" aria-label="Previous piece">‹</button><span id="count"></span><button id="next" aria-label="Next piece">›</button><button id="lgB" aria-label="Open Let GO notes">🌀 Let GO<i id="lgN"></i></button></nav>
 <div id="tools" role="toolbar" aria-label="View tools"><button id="homeB" aria-label="Back to home planet" title="Back to home planet">⌂</button><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="tour" aria-label="Play guided tour" title="Guided tour">▶</button><button id="cons" aria-label="Your constellation" title="Your constellation">✦</button><button id="mineB" aria-label="Your pieces and replies" title="Your pieces" hidden>✉<i id="mineN"></i></button><button id="share" aria-label="Share" title="Share">↗</button><button id="fs" aria-label="Full screen" title="Full screen">⛶</button></div>
 <div id="vw" role="dialog" aria-label="Close-up view"><img id="vimg" alt=""><div class="tt" id="vt"></div><button class="x" id="vx" aria-label="Close close-up">×</button><div class="bar"><button id="vzo" aria-label="Zoom out">−</button><button id="vfit">Fit</button><button id="vzi" aria-label="Zoom in">+</button></div></div>
 <canvas id="mini" width="240" height="320" aria-label="Open the collective map" role="button" tabindex="0"></canvas>
@@ -415,7 +416,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  function newReplies(){const ids=myIds(),s=seenAt();let k=0;myThreads().forEach(t=>repliesOf(t.id).forEach(r=>{if(!ids.has(r.id)&&r.created_at>s&&r.created_at>((ids.has(t.id)?'':firstMine(t))))k++}));return k}
  function firstMine(t){const ids=myIds();const m=repliesOf(t.id).find(r=>ids.has(r.id));return m?m.created_at:''}
  let pillShown=false;
- function updateMine(){const th=myThreads(),k=newReplies();$('mineB').hidden=!th.length;$('mineN').textContent=k?String(k):'';
+ function updateMine(){const lc=all(GB.slug).length;$('lgN').textContent=lc?String(lc):'';const th=myThreads(),k=newReplies();$('mineB').hidden=!th.length;$('mineN').textContent=k?String(k):'';
   if(k&&!pillShown){pillShown=true;$('rpill').textContent='✦ '+k+(k>1?' new replies':' new reply')+' to your piece';showPill()}}
  function showPill(){const L=$('load');if(L&&getComputedStyle(L).display!=='none'&&+getComputedStyle(L).opacity>0.1){setTimeout(showPill,800);return}$('rpill').classList.add('on');setTimeout(()=>$('rpill').classList.remove('on'),15000)}
  function openMine(){target=null;view='mine';$('rpill').classList.remove('on');const th=myThreads();$('nrT').textContent='Your pieces';$('nrS').textContent='What you left, and what came back.';
@@ -472,7 +473,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  function noteHTML(n,isReply){const by=n.is_artist?'lipyourzipart ✦':(n.name?esc(n.name):'someone');const f=foundSet().has(n.id),mine=myIds().has(n.id);
   return `<div class="note${isReply?' rep':''}${n.is_artist?' art':''}" data-id="${n.id||''}"><div class="nc"><div class="nm"><b>${by}</b>${mine?'<span class="yours">yours</span>':''}</div><p>${esc(n.body)}</p>`+
   `<div class="meta"><span>${n.created_at?ago(n.created_at):''}${n.edited_at?' · edited':''}</span>${n.pending?'<span class="pend">only you see this</span>':''}`+
-  (n.id?`<button data-act="reply" class="ib" aria-label="Reply back" title="Reply back">${svg('bubble')}</button>${mine?`<button data-act="edit" class="ib" aria-label="Edit" title="Edit">${svg('pen')}</button><button data-act="del" class="ib del" aria-label="Delete" title="Delete">${svg('trash')}</button>`:''}`:'')+`</div></div>`+
+  (n.id?`<button data-act="reply" class="ib ibl" aria-label="Reply back" title="Reply back">${svg('bubble')}<span>Reply</span></button>${mine?`<button data-act="edit" class="ib" aria-label="Edit" title="Edit">${svg('pen')}</button><button data-act="del" class="ib del" aria-label="Delete" title="Delete">${svg('trash')}</button>`:''}`:'')+`</div></div>`+
   (n.id?`<button data-act="found" class="hb${f?' on':''}" ${f?'disabled':''} aria-label="Like: this found me too" title="found me too">${heartHTML(f,n.found)}</button>`:'<span></span>')+
   (isReply?'':`<div class="reps">${repliesOf(n.id).map(r=>noteHTML(r,1)).join('')}</div>`)+'</div>'}
  function openRead(a){target=a;view='piece';const l=all(a.slug);$('nrT').textContent=a.slug==='guestbook'?'Let GO':'Pieces of – YOU';
@@ -488,7 +489,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
    if(ok){notes=notes.filter(x=>x.id!==id&&x.parent!==id);draw();updateMine();rerender();toast('Deleted ✦')}else{b.disabled=false;toast('Could not delete this one')}return}
   if(act==='report'){if(!confirmReport(b))return;try{await fetch(SUPA_URL+'/rest/v1/rpc/report_note',{method:'POST',headers:H,body:JSON.stringify({note:id})})}catch(_){}b.textContent='reported';b.disabled=true}});
  function confirmReport(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='report? tap again';setTimeout(()=>{if(!b.disabled){delete b.dataset.sure;b.textContent='report'}},3000);return false}
- $('mineB').onclick=openMine;$('goB').onclick=()=>openRead(GB);$('rpill').onclick=openMine;
+ $('mineB').onclick=openMine;$('lgB').onclick=()=>{if(typeof goBook==='function')goBook();setTimeout(()=>openRead(GB),700)};$('goB').onclick=()=>openRead(GB);$('rpill').onclick=openMine;
  $('nrW').onclick=()=>{replyTo=null;openWrite(target)};
  $('nwB').addEventListener('input',()=>{const n=$('nwB').value.trim().length;$('nwC').textContent=$('nwB').value.length+' / 280';$('nwGo').disabled=!n});
  $('nwGo').onclick=async()=>{const body=$('nwB').value.trim().slice(0,280),name=$('nwN').value.trim().slice(0,40);if(!body)return;
@@ -511,7 +512,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  window.__noteHit=ray=>{const h=ray.intersectObjects(starSprites.concat([pages,vl]))[0];if(!h)return false;
   if(h.object===pages||h.object===vl){openRead(GB);return true}openRead(h.object.userData.piece.a);return true};
  // twinkle
- const tw=()=>{const T=performance.now()/1000;starSprites.forEach(s=>{s.material.opacity=.6+.4*Math.sin(T*2+s.userData.ph)});book.position.y=1.9+Math.sin(T*.8)*.06;book.rotation.y=Math.sin(T*.3)*.12;if(window.__vortex)window.__vortex(1/60,T);const gb=$('goB'),near=pos.distanceTo(book.position)<15&&!document.querySelector('.ov.on');if(gb.classList.contains('on')!==near)gb.classList.toggle('on',near);requestAnimationFrame(tw)};tw();
+ const tw=()=>{const T=performance.now()/1000;starSprites.forEach(s=>{s.material.opacity=.6+.4*Math.sin(T*2+s.userData.ph)});book.position.y=1.9+Math.sin(T*.8)*.06;book.rotation.y=Math.sin(T*.3)*.12;if(window.__vortex)window.__vortex(1/60,T);requestAnimationFrame(tw)};tw();
  setTimeout(draw,1200);load();setInterval(load,60000);
 }
 $('count').textContent=`– / ${pieces.length}`;
