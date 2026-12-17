@@ -71,7 +71,8 @@ window.PD=(()=>{
  const BASES=['gas','solid','gradient','ocean','gas','marbled'];
  function rng(seed){let s=(seed>>>0)%2147483646+1;return()=>{s=(s*16807)%2147483647;return s/2147483647}}
  function hash(str){let h=2166136261;for(const c of String(str))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
- function design(seed,wish){const r=rng(seed),w=String(wish||''),d={seed:seed>>>0,v:1},hues=[];
+ function hexHSL(x){const m=/^#?([0-9a-f]{6})$/i.exec(x||'');if(!m)return null;const n=parseInt(m[1],16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dd=mx-mn;let h=0,s=0;if(dd){s=dd/(1-Math.abs(2*l-1));h=mx===r?((g-b)/dd)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h=(h*60+360)%360}return{h:Math.round(h),s:+s.toFixed(2),l:+l.toFixed(2)}}
+ function design(seed,wish,color){const r=rng(seed),w=String(wish||''),d={seed:seed>>>0,v:1},hues=[];const ch=hexHSL(color);if(ch){hues.push(ch.h);if(ch.s<.15){d.sat=Math.max(.06,ch.s);}d.lit=Math.min(.82,Math.max(.16,ch.l));if(ch.s>=.15)d.sat=Math.max(.5,Math.min(.9,ch.s));d.color=color}
   KW.forEach(([re,o])=>{if(re.test(w))Object.entries(o).forEach(([k,v])=>{if(k==='hue')hues.push(v);else if(d[k]===undefined)d[k]=v})});
   if(!d.motif)d.motif=MOTIFS[Math.floor(r()*MOTIFS.length)];
   if(!d.base)d.base=BASES[Math.floor(r()*BASES.length)];
@@ -87,8 +88,8 @@ window.PD=(()=>{
   return d}
  // two planets look alike when motif, base, colour family and ring all match
  function sig(d){return[d.motif,d.base,Math.round((d.rainbow?999:d.hue)/30)%13,d.ring?1:0].join('|')}
- function unique(seedBase,wish,taken){const T=new Set(taken||[]);let first=null;
-  for(let k=0;k<120;k++){const d=design(hash(seedBase+':'+k),wish);first=first||d;if(!T.has(sig(d)))return d}return first}
+ function unique(seedBase,wish,taken,color){const T=new Set(taken||[]);let first=null;
+  for(let k=0;k<120;k++){const d=design(hash(seedBase+':'+k),wish,color);first=first||d;if(!T.has(sig(d)))return d}return first}
  const hsl=(h,s,l,a=1)=>`hsla(${Math.round(((h%360)+360)%360)},${Math.round(Math.max(0,Math.min(1,s))*100)}%,${Math.round(Math.max(0,Math.min(1,l))*100)}%,${a})`;
  function paint(g,W,H,d){const r=rng((d.seed^0x9e3779)>>>0),h1=d.hue,h2=d.hue2,s=d.sat,l=d.lit,RB=d.rainbow;
   // ---- base ----
@@ -179,13 +180,13 @@ const takenSigs=except=>planets.filter(p=>p.design&&p.id!==except).map(p=>PD.sig
 async function loadAll(){loadMsgs();
  try{claims=await rpc('admin_claims',{p_secret:SEC})}catch(e){if(/nope/.test(e.message)){lock('Wrong passphrase');return}claims=[];$('claims').innerHTML='<p class="empty">Could not load. Did you run planet-claims.sql?</p>'}
  try{const r=await fetch(URL+'/rest/v1/planets?select=*&order=created_at.desc',{headers:{apikey:KEY}});planets=r.ok?await r.json():[]}catch(e){planets=[]}
- claims.forEach(c=>{c._d=PD.unique(c.id+':'+(rolls[c.id]||0),c.wish,takenSigs(c.id))});
+ claims.forEach(c=>{c._d=PD.unique(c.id+':'+(rolls[c.id]||0),c.wish,takenSigs(c.id),c.color)});
  drawClaims();drawPlanets()}
 function drawClaims(){const box=$('claims');if(!claims.length){box.innerHTML='<p class="empty">Nobody is waiting right now.</p>';return}
  box.innerHTML=claims.map(c=>`<div class="card" data-id="${c.id}"><canvas class="pv"></canvas><div>
   <label>Planet name</label><input data-f="name" value="${esc(c.planet_name)}" maxlength="30">
   <label>Shown as</label><input data-f="owner" value="${esc(c.owner)}" maxlength="40">
-  <div class="wish">${c.wish?'“'+esc(c.wish)+'”':'<i>no wish – all luck</i>'}</div>
+  <div class="wish">${c.color?`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${esc(c.color)};vertical-align:-2px;margin-right:6px;box-shadow:0 0 0 1px #0003"></span>`:''}${c.wish?'“'+esc(c.wish)+'”':(c.color?'<i>their color, the rest is luck</i>':'<i>no wish – all luck</i>')}</div>
   <div class="meta">${new Date(c.created_at).toLocaleString()}${c.email?' · '+esc(c.email):''}</div>
   <div class="tags">${tagsOf(c._d).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
   <div class="row"><button data-a="roll">🎲 Roll again</button><button class="p" data-a="ok">Approve</button><button class="d" data-a="no">Not now</button></div></div></div>`).join('');
@@ -198,7 +199,7 @@ function drawPlanets(){const box=$('planets');if(!planets.length){box.innerHTML=
   <div class="row"><button class="p" data-a="save">Save pieces</button><button data-a="reroll">🎲 New design</button>${(p.owner||'').startsWith('@')?`<a class="b" href="https://ig.me/m/${encodeURIComponent(p.owner.slice(1))}" target="_blank" rel="noopener">DM</a>`:''}<button class="d" data-a="del">Remove</button></div></div></div>`).join('');
  box.querySelectorAll('.card').forEach(el=>{const p=planets.find(x=>x.id===el.dataset.id);const cv=el.querySelector('canvas');if(p.design&&p.design.motif)preview(cv,p.design);else{const g=cv.getContext('2d');cv.width=cv.height=300;g.fillStyle='#9b978f';g.font='22px sans-serif';g.textAlign='center';g.fillText('classic look',150,155)}})}
 $('claims').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const el=b.closest('.card'),c=claims.find(x=>x.id===el.dataset.id);
- if(b.dataset.a==='roll'){rolls[c.id]=(rolls[c.id]||0)+1;c._d=PD.unique(c.id+':'+rolls[c.id]+':'+Date.now(),c.wish,takenSigs(c.id));drawClaims();return}
+ if(b.dataset.a==='roll'){rolls[c.id]=(rolls[c.id]||0)+1;c._d=PD.unique(c.id+':'+rolls[c.id]+':'+Date.now(),c.wish,takenSigs(c.id),c.color);drawClaims();return}
  if(b.dataset.a==='no'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='sure?';return}b.disabled=true;try{await rpc('reject_claim',{p_secret:SEC,p_id:c.id});toast('Set aside');loadAll()}catch(_){toast('Could not do that');b.disabled=false}return}
  if(b.dataset.a==='ok'){b.disabled=true;b.textContent='…';const name=el.querySelector('[data-f=name]').value,owner=el.querySelector('[data-f=owner]').value;
   try{await rpc('approve_claim',{p_secret:SEC,p_id:c.id,p_name:name,p_owner:owner,p_design:c._d});toast(name+' is in the galaxy ✦');
@@ -206,7 +207,7 @@ $('claims').addEventListener('click',async e=>{const b=e.target.closest('button[
   catch(_){toast('Could not approve');b.disabled=false;b.textContent='Approve'}}});
 $('planets').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const el=b.closest('.card'),p=planets.find(x=>x.id===el.dataset.id);
  if(b.dataset.a==='save'){const pcs=[...el.querySelectorAll('.pcs input:checked')].map(i=>i.value);b.disabled=true;try{await rpc('admin_update_planet',{p_secret:SEC,p_id:p.id,p_pieces:pcs,p_design:null});toast('Saved ✦');loadAll()}catch(_){toast('Could not save');b.disabled=false}return}
- if(b.dataset.a==='reroll'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='new design? tap again';return}const d=PD.unique(p.id+':'+Date.now(),p.wish,takenSigs(p.id));b.disabled=true;try{await rpc('admin_update_planet',{p_secret:SEC,p_id:p.id,p_pieces:null,p_design:d});toast('New look ✦');loadAll()}catch(_){toast('Could not save');b.disabled=false}return}
+ if(b.dataset.a==='reroll'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='new design? tap again';return}const d=PD.unique(p.id+':'+Date.now(),p.wish,takenSigs(p.id),p.design&&p.design.color);b.disabled=true;try{await rpc('admin_update_planet',{p_secret:SEC,p_id:p.id,p_pieces:null,p_design:d});toast('New look ✦');loadAll()}catch(_){toast('Could not save');b.disabled=false}return}
  if(b.dataset.a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='remove for good?';return}b.disabled=true;try{await rpc('admin_delete_planet',{p_secret:SEC,p_id:p.id});toast('Removed');loadAll()}catch(_){toast('Could not remove');b.disabled=false}}});
 function lock(msg){$('app').hidden=true;$('lock').hidden=false;$('pwE').textContent=msg||'';try{localStorage.removeItem('myg_admin')}catch(e){}SEC=''}
 $('go').onclick=()=>{SEC=$('pw').value.trim();if(!SEC)return;try{localStorage.setItem('myg_admin',SEC)}catch(e){}$('lock').hidden=true;$('app').hidden=false;loadAll()};
