@@ -410,18 +410,18 @@ function placeholder(t){return tex(600,800,(g,w,h)=>{g.fillStyle='#16161c';g.fil
 const plates=[];function plate(a){return tex(512,160,(g,w,h)=>{g.textAlign='center';g.fillStyle='#f4f1ea';g.shadowColor='#000';g.shadowBlur=12;g.font='bold 58px PiecesFlow,ui-rounded,system-ui,sans-serif';g.fillText(a.t,w/2,74);g.font='30px PiecesFlow,ui-rounded,system-ui,sans-serif';g.fillStyle='#b9bcc6';g.fillText(a.no,w/2,124)})}
 ART.forEach((a,i)=>{const s=spots[i];if(!s)return;
  const g=new THREE.Group();g.position.copy(s.p);g.rotation.y=s.ry;sc.add(g);
- const artM=new THREE.MeshStandardMaterial({map:placeholder(a.t),roughness:.6});
+ const artM=new THREE.MeshStandardMaterial({map:placeholder(a.t),roughness:.6});const backM=new THREE.MeshBasicMaterial({map:artM.map,color:0xe8e6e0});
  const art=new THREE.Mesh(new THREE.PlaneGeometry(1,1),artM);art.position.z=.05;g.add(art);
  const mat=new THREE.Mesh(new THREE.BoxGeometry(1,1,.03),new THREE.MeshStandardMaterial({color:0x08080a,roughness:.6}));mat.position.z=.02;g.add(mat);
  const frM=new THREE.MeshStandardMaterial({color:0xe6e9f0,roughness:.32,metalness:.9,envMap:window.__env||null,envMapIntensity:3,emissive:0x2a2e38});
  const fr=new THREE.Mesh(new THREE.BufferGeometry(),frM);fr.position.z=-.22;g.add(fr);
  const glowM=new THREE.LineBasicMaterial({color:0xe8ecf4,transparent:true,opacity:0});const edge=new THREE.LineLoop(new THREE.BufferGeometry(),glowM);edge.position.z=-.025;g.add(edge);
- const plM=new THREE.MeshBasicMaterial({map:plate(a),transparent:true,depthWrite:false});plates.push([plM,a]);const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.5),plM);g.add(pl);
+ const plM=new THREE.MeshBasicMaterial({map:plate(a),transparent:true,depthWrite:false});plates.push([plM,a]);const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.5),plM);g.add(pl);const back=new THREE.Mesh(new THREE.PlaneGeometry(1,1),backM);back.rotation.y=Math.PI;back.position.z=-.29;g.add(back);const bmat=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0x08080a,side:THREE.BackSide}));bmat.position.z=-.285;g.add(bmat);const pl2=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.5),plM);pl2.rotation.y=Math.PI;g.add(pl2);
  const sp=new THREE.SpotLight(0xfff1d6,2.4,9,.42,.55,1.2);sp.position.set(0,2.4,2.2);sp.target=art;g.add(sp);
- let gift=null;const fit=(ar)=>{const h=s.h,w=h*ar;art.scale.set(w,h,1);mat.scale.set(w+.08,h+.08,1);const sh=puzzle(w+.5,h+.5,SIGS[i%SIGS.length]);fr.geometry.dispose();fr.geometry=new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:true,bevelThickness:.05,bevelSize:.04,bevelSegments:4,curveSegments:14});edge.geometry.dispose();edge.geometry=new THREE.BufferGeometry().setFromPoints(sh.getPoints(16).map(v=>new THREE.Vector3(v.x,v.y,0)));pl.position.set(0,-h/2-.86,.02);if(typeof halo!=='undefined')halo.scale.set(w*2.6,h*2.0,1);if(gift)gift(w,h)};
+ let gift=null;const fit=(ar)=>{const h=s.h,w=h*ar;art.scale.set(w,h,1);mat.scale.set(w+.08,h+.08,1);back.scale.set(w,h,1);bmat.scale.set(w+.08,h+.08,1);const sh=puzzle(w+.5,h+.5,SIGS[i%SIGS.length]);fr.geometry.dispose();fr.geometry=new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:true,bevelThickness:.05,bevelSize:.04,bevelSegments:4,curveSegments:14});edge.geometry.dispose();edge.geometry=new THREE.BufferGeometry().setFromPoints(sh.getPoints(16).map(v=>new THREE.Vector3(v.x,v.y,0)));pl.position.set(0,-h/2-.86,.02);pl2.position.set(0,-h/2-.86,-.31);if(typeof halo!=='undefined')halo.scale.set(w*2.6,h*2.0,1);if(gift)gift(w,h)};
  const halo=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:haloT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}));halo.position.z=-.34;g.add(halo);
  fit(.75);
- const p={a,g,art,fit,i,halo,y0:s.p.y,frM,glowM,ry:s.ry,fr};pieces.push(p);
+ const p={a,g,art,fit,i,halo,y0:s.p.y,frM,glowM,ry:s.ry,fr,back};pieces.push(p);
  if(i%3===1){// gift piece in the brand's own wrapping: ivory ribbon with black edges, a black satin bow, spiral tails and a sparkle charm
   const ribT=tex(64,256,(c,w,h)=>{c.fillStyle='#f4f1ea';c.fillRect(0,0,w,h);c.fillStyle='#141414';c.fillRect(0,0,5,h);c.fillRect(w-5,0,5,h);c.fillStyle='rgba(20,20,20,.55)';
    for(let y=18;y<h;y+=40){const x=w/2,z=6;c.beginPath();c.moveTo(x,y-z);c.quadraticCurveTo(x,y,x+z,y);c.quadraticCurveTo(x,y,x,y+z);c.quadraticCurveTo(x,y,x-z,y);c.quadraticCurveTo(x,y,x,y-z);c.fill()}});
@@ -439,7 +439,7 @@ ART.forEach((a,i)=>{const s=spots[i];if(!s)return;
    set(S4[0],bw,B,0,h/2+B/2);set(S4[1],bw,B,0,-h/2-B/2);set(S4[2],B,bw,-w/2-B/2,0);S4[2].rotation.z=Math.PI/2;S4[2].scale.set(bw,B,1);set(S4[3],bw,B,w/2+B/2,0,0);S4[3].rotation.z=Math.PI/2;S4[3].scale.set(bw,B,1);
    bow.position.set(0,h/2+.2,.06)};
   gift(art.scale.x,art.scale.y);p.gift=G}
- loader.load(a.img,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=8;artM.map=t;artM.needsUpdate=true;tint(frM,t.image,i);fit(t.image.width/t.image.height);done()},undefined,done);
+ loader.load(a.img,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=8;artM.map=t;artM.needsUpdate=true;backM.map=t;backM.needsUpdate=true;tint(frM,t.image,i);fit(t.image.width/t.image.height);done()},undefined,done);
 });
 // glowing bridges between twin pieces
 const twinFx=[];setTimeout(()=>{TWINS.forEach(([x,y])=>{const A=pieces.find(p=>p.a.slug===x),B=pieces.find(p=>p.a.slug===y);if(!A||!B)return;
@@ -493,8 +493,8 @@ function endPt(e){const had=pts.delete(e.pointerId);if(pts.size<2)pinch0=0;retur
 cv.addEventListener('pointercancel',e=>{endPt(e);drag=null});
 cv.addEventListener('pointerup',e=>{endPt(e);if(!drag)return;drag=null;if(moved>8)return;m2.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(m2,cam);
 if(window.__noteHit&&window.__noteHit(ray))return;if(window.__planetHit&&window.__planetHit(ray))return;if(window.__gxHit&&window.__gxHit(ray))return;
- const hit=ray.intersectObjects(pieces.flatMap(p=>[p.art,p.fr]))[0];
- if(hit){const p=pieces.find(p=>p.art===hit.object||p.fr===hit.object);const now=Date.now();if(now-lastTap<350&&cur===p.i){openV(p.a);lastTap=0;return}lastTap=now;if(cur!==p.i||tgtPos===null)go(p.i);return}
+ const hit=ray.intersectObjects(pieces.flatMap(p=>[p.art,p.fr,p.back]))[0];
+ if(hit){const p=pieces.find(p=>p.art===hit.object||p.fr===hit.object||p.back===hit.object);const now=Date.now();if(now-lastTap<350&&cur===p.i){openV(p.a);lastTap=0;return}lastTap=now;if(cur!==p.i||tgtPos===null)go(p.i);return}
  const f=null;if(f){tgtPos=f.point.clone().setY(1.65);tgtPos.x=Math.max(-Wd/2+1,Math.min(Wd/2-1,tgtPos.x));tgtPos.z=Math.max(-L/2+1.5,Math.min(L/2-1,tgtPos.z));$('panel').classList.remove('on')}});
 cv.addEventListener('wheel',e=>{e.preventDefault();const pad=e.ctrlKey?false:(e.deltaX!==0||(e.deltaMode===0&&Math.abs(e.deltaY)<50&&e.deltaY%1!==0)||Math.abs(e.deltaY)<40);
  if(e.ctrlKey){zoom(Math.exp(e.deltaY*.01));return}
