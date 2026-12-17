@@ -450,7 +450,7 @@ function lookFor(p){const n=new THREE.Vector3(Math.sin(p.ry),0,Math.cos(p.ry)),y
   w=p.art.scale.x,h=p.art.scale.y,tv=Math.tan((fovT??cam.fov)*Math.PI/360),
   d=Math.max((h+1.4)*Hs/(2*tv*.75*bandH),(w+.6)*Hs/(2*tv*.7*Ws)),cy=(p.y0-.45)-(Hs/2-bc)*2*d*tv/Hs;
  return{pos:new THREE.Vector3(p.g.position.x,cy,p.g.position.z).add(n.multiplyScalar(d)),yaw,pitch:0}}
-function goBook(){pitchT=null;cur=pieces.length;const b=window.__book;if(!b)return;focus=b.position.clone();tgtPos=new THREE.Vector3(b.position.x,b.position.y,b.position.z+(innerWidth<innerHeight?9:6.5));tgtYaw=0;$('panel').classList.remove('on');$('count').textContent='Let GO';$('hint').style.opacity=0;stopTour&&0;}
+function goBook(){pitchT=null;cur=pieces.length;const b=window.__book;if(!b)return;focus=b.position.clone();fly=1;{const toCam=pos.clone().sub(b.position);toCam.y*=.35;if(toCam.length()<.1)toCam.set(0,0,1);tgtPos=b.position.clone().add(toCam.setLength((innerWidth<innerHeight?9:6.5)*b.scale.x))}{const d=b.position.clone().sub(tgtPos);tgtYaw=Math.atan2(-d.x,-d.z);pitchT=Math.atan2(d.y,Math.hypot(d.x,d.z))}$('panel').classList.remove('on');$('count').textContent='Let GO';$('hint').style.opacity=0;stopTour&&0;}
 function go(i){const N=pieces.length+1;i=((i%N)+N)%N;if(i===pieces.length){goBook();return}cur=i;const p=pieces[cur];show(p.a);focus=new THREE.Vector3(p.g.position.x,p.y0,p.g.position.z);const v=lookFor(p);pitchT=v.pitch;visit(p);tgtPos=v.pos;tgtYaw=v.yaw;$('count').textContent=`${cur+1} / ${pieces.length}`;$('hint').style.opacity=0;try{history.replaceState(null,'','#'+p.a.slug)}catch(e){}}
 function show(a){$('pt').textContent=a.t;$('pn').textContent=a.no;$('pd').textContent=a.d||'Hand drawn by lipyourzipart. Collect it as a printable art print, up to 41 × 73 cm.';
  const l=a.links||[['Collect the piece · 250 TL',S+a.print]].concat(a.card?[['Card '+a.no+' · 150 TL',S+a.card]]:[]);
@@ -590,7 +590,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
     sp.position.set(Math.cos(a)*(w/2+.35)*r*1.25,Math.sin(a)*(h/2+.35)*r*1.15,.25);sp.userData={piece:p,ph:hash(n.body)*6};p.g.add(sp);starSprites.push(sp)})});
   if(cur>=0&&pieces[cur])window.__notesUI(pieces[cur].a)}
  // guestbook: a floating notebook near the entrance
- const book=new THREE.Group();book.position.set(-8,2.2,-7);book.rotation.set(-.15,0,0);window.__book=book;window.__openBook=()=>openRead(GB);sc.add(book);
+ const book=new THREE.Group();book.position.set(0,13,-38);book.scale.setScalar(2.6);window.__book=book;window.__openBook=()=>openRead(GB);sc.add(book);
  const drawPage=(g,w,h)=>{g.fillStyle='#f4f1ea';g.fillRect(0,0,w,h);g.strokeStyle='#14141422';g.lineWidth=2;for(let y=110;y<h-20;y+=34){g.beginPath();g.moveTo(30,y);g.lineTo(w/2-24,y);g.moveTo(w/2+24,y);g.lineTo(w-30,y);g.stroke()}
   g.fillStyle='#141414';g.font='bold 44px PiecesFlow,ui-rounded,sans-serif';g.textAlign='center';g.fillText('Let GO',w/4,70);g.font='26px PiecesFlow,ui-rounded,sans-serif';g.fillText('leave a piece',w*3/4,60);g.fillText('of – YOU',w*3/4,92);g.fillStyle='#14141430';g.fillRect(w/2-2,0,4,h)};const pageT=tex(512,360,drawPage);
  const vU={t:{value:0}};
@@ -608,8 +608,8 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
    float al=clamp(max(max(c.r,c.g),c.b),0.,1.);gl_FragColor=vec4(c,al);}`}));
  book.add(disc);const pages=disc,cover=disc;
  const vp=new THREE.BufferGeometry(),VN=260,va=new Float32Array(VN*3),vs=[];for(let i=0;i<VN;i++){vs.push({a:Math.random()*6.28,r:.3+Math.random()*3.4,s:.4+Math.random()*.8})}vp.setAttribute('position',new THREE.BufferAttribute(va,3));
- const vpts=new THREE.Points(vp,new THREE.PointsMaterial({map:tex(32,32,(g,w,h)=>{const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'#fff');gr.addColorStop(.4,'rgba(200,225,255,.8)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,32,32)}),color:0xcfe3ff,size:.12,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));book.add(vpts);
- const vl=new THREE.Sprite(new THREE.SpriteMaterial({map:ftex(512,140,(c,w,h)=>{c.textAlign='center';c.shadowColor='#000';c.shadowBlur=12;c.fillStyle='#eef2ff';c.font='bold 56px PiecesFlow,ui-rounded,sans-serif';c.fillText('Let GO',w/2,60);}),transparent:true,depthWrite:false}));vl.scale.set(4.4,1.2,1);vl.position.set(0,-3,0);book.add(vl);
+ const vpts=new THREE.Points(vp,new THREE.PointsMaterial({fog:false,map:tex(32,32,(g,w,h)=>{const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'#fff');gr.addColorStop(.4,'rgba(200,225,255,.8)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,32,32)}),color:0xcfe3ff,size:.12,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));book.add(vpts);
+ const vl=new THREE.Sprite(new THREE.SpriteMaterial({map:ftex(512,140,(c,w,h)=>{c.textAlign='center';c.shadowColor='#000';c.shadowBlur=12;c.fillStyle='#eef2ff';c.font='bold 56px PiecesFlow,ui-rounded,sans-serif';c.fillText('Let GO',w/2,60);}),transparent:true,depthWrite:false,fog:false}));vl.scale.set(4.4,1.2,1);vl.position.set(0,-3,0);book.add(vl);
  window.__vortex=(dt,T)=>{vU.t.value=T;disc.rotation.z=-T*.15;for(let i=0;i<VN;i++){const p=vs[i];p.a+=dt*p.s*(1.6/p.r);p.r-=dt*p.s*.35;if(p.r<.15){p.r=3.4;p.a=Math.random()*6.28}va[i*3]=Math.cos(p.a)*p.r;va[i*3+1]=Math.sin(p.a)*p.r;va[i*3+2]=Math.sin(p.a*2+T)*.05}vp.attributes.position.needsUpdate=true};
  // overlays
  const nw=$('nw'),nr=$('nr');let target=null,lastFocus=null,replyTo=null;
@@ -668,7 +668,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  window.__noteHit=ray=>{const h=ray.intersectObjects(starSprites.concat([pages,vl]))[0];if(!h)return false;
   if(h.object===pages||h.object===vl){openRead(GB);return true}openRead(h.object.userData.piece.a);return true};
  // twinkle
- const tw=()=>{const T=performance.now()/1000;starSprites.forEach(s=>{s.material.opacity=.6+.4*Math.sin(T*2+s.userData.ph)});book.position.y=2.2+Math.sin(T*.8)*.06;book.rotation.y=Math.sin(T*.3)*.12;if(window.__vortex)window.__vortex(1/60,T);requestAnimationFrame(tw)};tw();
+ const tw=()=>{const T=performance.now()/1000;starSprites.forEach(s=>{s.material.opacity=.6+.4*Math.sin(T*2+s.userData.ph)});book.position.y=13+Math.sin(T*.8)*.15;book.quaternion.copy(cam.quaternion);if(window.__vortex)window.__vortex(1/60,T);requestAnimationFrame(tw)};tw();
  setTimeout(draw,1200);load();setInterval(load,60000);
 }
 $('count').textContent=`– / ${pieces.length}`;
