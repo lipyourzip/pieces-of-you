@@ -286,7 +286,7 @@ function go(i){const N=pieces.length+1;i=((i%N)+N)%N;if(i===pieces.length){goBoo
 function show(a){$('pt').textContent=a.t;$('pn').textContent=a.no;$('pd').textContent=a.d||'Hand drawn by lipyourzipart. Collect it as a printable art print, up to 41 × 73 cm.';
  const l=a.links||[['Collect the piece · 250 TL',S+a.print]].concat(a.card?[['Card '+a.no+' · 150 TL',S+a.card]]:[]);
  $('pl').innerHTML='';const lk=document.createElement('a');lk.className='btn alt';lk.href='#';lk.textContent='Look closer';lk.onclick=e=>{e.preventDefault();openV(a)};
- l.forEach(([t,u],k)=>{const e=document.createElement('a');e.className='btn'+(k?' alt':'');e.href=u;e.target='_blank';e.rel='noopener';e.textContent=t;$('pl').appendChild(e)});$('pl').appendChild(lk);if(window.__notesUI)window.__notesUI(a);$('panel').classList.add('mini');$('more').textContent='more';$('more').setAttribute('aria-expanded','false');$('panel').classList.add('on')}
+ l.forEach(([t,u],k)=>{const e=document.createElement('a');e.className='btn'+(k?' alt':'');e.href=u;e.target='_blank';e.rel='noopener';e.textContent=t;$('pl').appendChild(e)});$('pl').prepend(lk);if(window.__notesUI)window.__notesUI(a);$('panel').classList.add('mini');$('more').textContent='more';$('more').setAttribute('aria-expanded','false');$('panel').classList.add('on')}
 $('close').onclick=()=>$('panel').classList.remove('on');
 $('more').onclick=()=>{const m=$('panel').classList.toggle('mini');$('more').textContent=m?'more':'less';$('more').setAttribute('aria-expanded',String(!m))};
 $('homeB').onclick=()=>{stopTour();goHome()};
