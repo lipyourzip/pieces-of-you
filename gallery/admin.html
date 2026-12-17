@@ -35,6 +35,7 @@ button.p{background:#141414;color:#f4f1ea}button.d{border-color:#a3261b;color:#a
 <main id="app" hidden>
 <h1>Planets</h1><p class="sub">Approve who gets a planet. Every planet is designed by luck and their words, and no two look alike.</p>
 <h2>📌 The Board</h2><div class="card one"><div><label>Post for everyone (events, news…)</label><textarea id="bdT" maxlength="280" placeholder="Open studio this Saturday, 18:00 ✦"></textarea><div class="row"><button class="p" id="bdP">Post to the Board</button><span class="meta" id="bdC">0 / 280</span></div></div></div>
+<h2>🌀 What was let go <span id="lgNn" class="nb"></span></h2><div id="lgs"><p class="empty">Loading…</p></div>
 <h2>Messages <span id="newN" class="nb"></span></h2><div id="msgs"><p class="empty">Loading…</p></div>
 <h2>Galaxies waiting</h2><div id="gxs"><p class="empty">Loading…</p></div>
 <h2>Planets waiting</h2><div id="claims"><p class="empty">Loading…</p></div>
@@ -157,7 +158,7 @@ function preview(cv,d){const S=300;cv.width=cv.height=S;const g=cv.getContext('2
  if(d.moon){g.fillStyle='#cfcac0';g.beginPath();g.arc(cx+R*1.35,cy-R*.75,R*.14,0,7);g.fill()}}
 const tagsOf=d=>[d.motif==='none'?'plain':d.motif,d.base,d.rainbow?'rainbow':'',d.ring?'rings':'',d.moon?'moon':'',d.glow?'glow':'',d.metal?'metal':''].filter(Boolean);
 // ---- messages ----
-const PT=slug=>slug==='guestbook'?'Let GO':slug==='board'?'The Board':((ART.find(a=>a.slug===slug)||{}).t||slug);
+const PT=slug=>slug==='guestbook'?'The Board':slug==='board'?'The Board':((ART.find(a=>a.slug===slug)||{}).t||slug);
 const ago=t=>{const d=(Date.now()-new Date(t))/1000;return d<60?'just now':d<3600?Math.floor(d/60)+'m':d<86400?Math.floor(d/3600)+'h':Math.floor(d/86400)+'d'};
 let notes=[];
 async function loadMsgs(){try{const r=await fetch(URL+'/rest/v1/notes?select=id,piece,parent,name,body,is_artist,created_at&order=created_at.desc&limit=1000',{headers:{apikey:KEY}});notes=r.ok?await r.json():[]}catch(e){notes=[]}drawMsgs()}
@@ -186,10 +187,15 @@ function drawGx(){const box=$('gxs');if(gxs===null){box.innerHTML='<p class="emp
  box.innerHTML=gxs.map(g=>`<div class="card one" data-id="${g.id}"><div><b style="font-size:20px"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${esc(g.color||'#7a3df0')};margin-right:8px"></span>${esc(g.name)}</b><div class="meta">by ${esc(g.founder_name||'?')} ${esc(g.founder_owner||'')} · ${new Date(g.created_at).toLocaleString()}</div>${g.manifesto?`<div class="wish">“${esc(g.manifesto)}”</div>`:''}<div class="row"><button class="p" data-a="ok">Approve galaxy</button><button class="d" data-a="no">Not now</button></div></div></div>`).join('')}
 $('gxs').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.card').dataset.id;if(b.dataset.a==='no'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='sure?';return}
  b.disabled=true;try{await rpc('admin_decide_galaxy',{p_secret:SEC,p_id:id,p_ok:b.dataset.a==='ok'});toast(b.dataset.a==='ok'?'Galaxy is open ✦':'Set aside');loadGx();loadAll()}catch(_){toast('Could not do that');b.disabled=false}});
+// ---- Let GO collection ----
+async function loadLg(){let L=null;try{L=await rpc('admin_letgo',{p_secret:SEC})}catch(e){}const box=$('lgs');if(L===null){box.innerHTML='<p class="empty">Could not load. Did you run letgo.sql?</p>';return}
+ let seen='';try{seen=localStorage.getItem('adm_lgseen')||''}catch(e){}const nw=L.filter(x=>x.created_at>seen).length;$('lgNn').textContent=nw?nw+' new':'';
+ box.innerHTML=L.length?`<div class="card one"><div>${L.slice(0,80).map(x=>`<div class="nt${x.created_at>seen?' me':''}"><span class="meta">${ago(x.created_at)}${x.shared?' · shared':' · private'}</span><p>${esc(x.body)}</p></div>`).join('')}</div></div>`:'<p class="empty">Nothing let go yet.</p>';
+ try{localStorage.setItem('adm_lgseen',new Date().toISOString())}catch(e){}}
 // ---- data ----
 let planets=[],claims=[],rolls={};
 const takenSigs=except=>planets.filter(p=>p.design&&p.id!==except).map(p=>PD.sig(p.design)).concat(claims.filter(c=>c.id!==except&&c._d).map(c=>PD.sig(c._d)));
-async function loadAll(){loadMsgs();loadGx();
+async function loadAll(){loadMsgs();loadGx();loadLg();
  try{claims=await rpc('admin_claims',{p_secret:SEC})}catch(e){if(/nope/.test(e.message)){lock('Wrong passphrase');return}claims=[];$('claims').innerHTML='<p class="empty">Could not load. Did you run planet-claims.sql?</p>'}
  try{const r=await fetch(URL+'/rest/v1/planets?select=*&order=created_at.desc',{headers:{apikey:KEY}});planets=r.ok?await r.json():[]}catch(e){planets=[]}
  claims.forEach(c=>{c._d=PD.unique(c.id+':'+(rolls[c.id]||0),c.wish,takenSigs(c.id),c.color)});
