@@ -85,7 +85,9 @@ body.intro #mini{opacity:0;pointer-events:none}
 #toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#f4f1ea;color:#111;border-radius:99px;padding:8px 16px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20}
 #toast.on{opacity:1}
 #tools button{position:relative}#mineN{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#111;font:700 11px/18px system-ui;font-style:normal;padding:0 4px}#mineN:empty{display:none}
-#rpill{position:fixed;left:50%;top:124px;transform:translateX(-50%);background:#f4f1ea;color:#111;border-radius:99px;padding:9px 18px;font-size:14px;z-index:6;display:none;box-shadow:0 6px 24px #0006}#rpill.on{display:block}
+#goB{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#f4f1ea;color:#111;border-radius:99px;padding:12px 22px;font-size:16px;font-weight:700;z-index:5;display:none;box-shadow:0 0 30px #8fb4ff88}#goB.on{display:block}
+.acts .del{color:#8a2a2a}.edt{margin-left:6px;font-size:11px;color:#8a857b}
+#rpill{white-space:nowrap;position:fixed;left:50%;top:124px;transform:translateX(-50%);background:#f4f1ea;color:#111;border-radius:99px;padding:9px 18px;font-size:14px;z-index:6;display:none;box-shadow:0 6px 24px #0006}#rpill.on{display:block}
 .yours{margin-left:8px;font-size:11px;padding:2px 8px;border-radius:99px;background:#14141414;color:#141414}.onp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b665d;margin:16px 0 -6px}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#0000 0,#0000 40%,#000a 100%);transition:opacity 1.2s;z-index:5}
 #load div{text-align:center;padding:24px}#load b{display:block;font-size:clamp(44px,11vw,96px);font-weight:700;line-height:1;letter-spacing:.01em;text-shadow:0 0 40px #8a7cff55}#load i{display:block;font-style:normal;color:#cfcac0;font-size:clamp(15px,3.6vw,20px);margin:12px 0 30px}
@@ -101,7 +103,7 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 <div id="vw" role="dialog" aria-label="Close-up view"><img id="vimg" alt=""><div class="tt" id="vt"></div><button class="x" id="vx" aria-label="Close close-up">×</button><div class="bar"><button id="vzo" aria-label="Zoom out">−</button><button id="vfit">Fit</button><button id="vzi" aria-label="Zoom in">+</button></div></div>
 <canvas id="mini" width="240" height="320" aria-label="Open the collective map" role="button" tabindex="0"></canvas>
 <div id="bm" role="dialog" aria-modal="true" aria-label="The collective map"><div class="bmh"><b>the collective map</b><span>every planet, every piece, and – YOU</span></div><canvas id="bmc"></canvas><div class="bml"><i class="k1"></i>pieces <i class="k2"></i>home planet <i class="k3"></i>claimed <i class="k4"></i>unclaimed <i class="k5"></i>YOU</div><button class="x" id="bmx" aria-label="Close map">×</button></div>
-<div id="toast"></div><button id="rpill"></button>
+<div id="toast"></div><button id="rpill"></button><button id="goB">✦ Open Let GO</button>
 <div class="ov" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
 <h3 id="pvT"></h3><p class="sub" id="pvS"></p><div class="orow"><button class="wbtn ob" id="pvO"></button><button class="wbtn lv" id="pvU">leave orbit</button><a class="wbtn" id="pvIG" target="_blank" rel="noopener"></a></div><div id="pvL" class="thumbs"></div><button class="wbtn" id="pvC">Claim a planet of – YOUR own</button></div></div>
 <div class="ov" id="cl" role="dialog" aria-modal="true" aria-labelledby="clT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
@@ -373,7 +375,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  const LS='myg_notes';const mine=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}};
  const saveMine=a=>{try{localStorage.setItem(LS,JSON.stringify(a.slice(-50)))}catch(e){}};
  const H={apikey:SUPA_KEY,'Content-Type':'application/json'};
- async function load(){if(!online)return;try{const r=await fetch(SUPA_URL+'/rest/v1/notes?select=id,piece,parent,name,body,is_artist,found,created_at&order=created_at.desc&limit=1000',{headers:H});if(r.ok){notes=await r.json();draw();updateMine()}}catch(e){}}
+ async function load(){if(!online)return;try{const r=await fetch(SUPA_URL+'/rest/v1/notes?select=id,piece,parent,name,body,is_artist,found,created_at,edited_at&order=created_at.desc&limit=1000',{headers:H});if(r.ok){notes=await r.json();draw();updateMine()}}catch(e){}}
  window.__notesReload=load;
  const all=piece=>{const pub=notes.filter(n=>n.piece===piece&&!n.parent);if(online)return pub;const ids=new Set(pub.map(n=>n.body));return mine().filter(n=>n.piece===piece&&!n.parent&&!ids.has(n.body)).map(n=>({...n,pending:1})).concat(pub)};
  const repliesOf=id=>notes.filter(n=>n.parent===id).sort((a,b)=>a.created_at<b.created_at?-1:1);
@@ -382,6 +384,8 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  const LSI='myg_ids',LSS='myg_seen';
  const myIds=()=>{try{return new Set(JSON.parse(localStorage.getItem(LSI)||'[]'))}catch(e){return new Set()}};
  const addId=id=>{const a=[...myIds(),id].slice(-200);try{localStorage.setItem(LSI,JSON.stringify(a))}catch(e){}};
+ const myKey=()=>{try{let k=localStorage.getItem('myg_key');if(!k){k=uuid()+uuid();localStorage.setItem('myg_key',k)}return k}catch(e){return''}};
+ let view=null,editing=null;const rerender=()=>{if(view==='mine')openMine();else if(target)openRead(target)};
  const seenAt=()=>{try{return localStorage.getItem(LSS)||''}catch(e){return''}};
  const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
  const pieceObj=slug=>slug==='guestbook'?GB:(ART.find(a=>a.slug===slug)||{t:slug,slug});
@@ -392,7 +396,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  function updateMine(){const th=myThreads(),k=newReplies();$('mineB').hidden=!th.length;$('mineN').textContent=k?String(k):'';
   if(k&&!pillShown){pillShown=true;$('rpill').textContent='✦ '+k+(k>1?' new replies':' new reply')+' to your piece';showPill()}}
  function showPill(){const L=$('load');if(L&&getComputedStyle(L).display!=='none'&&+getComputedStyle(L).opacity>0.1){setTimeout(showPill,800);return}$('rpill').classList.add('on');setTimeout(()=>$('rpill').classList.remove('on'),15000)}
- function openMine(){target=null;$('rpill').classList.remove('on');const th=myThreads();$('nrT').textContent='Your pieces';$('nrS').textContent='What you left, and what came back.';
+ function openMine(){target=null;view='mine';$('rpill').classList.remove('on');const th=myThreads();$('nrT').textContent='Your pieces';$('nrS').textContent='What you left, and what came back.';
   $('nrL').innerHTML=th.length?th.map(t=>'<div class="onp">on '+esc(pieceObj(t.piece).t)+'</div>'+noteHTML(t,0)).join(''):'<p class="empty">Nothing yet. Leave a piece somewhere.</p>';
   $('nrW').style.display='none';try{localStorage.setItem(LSS,new Date().toISOString())}catch(e){}$('mineN').textContent='';if(!nr.classList.contains('on'))openOv(nr)}
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -406,7 +410,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
     const m=new THREE.SpriteMaterial({map:starTex,color:n.pending?0xf2d04b:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
     const sp=new THREE.Sprite(m);const sz=.16+hash((n.id||n.body)+'s')*.1;sp.scale.set(sz,sz,1);
     sp.position.set(Math.cos(a)*(w/2+.35)*r*1.25,Math.sin(a)*(h/2+.35)*r*1.15,.25);sp.userData={piece:p,ph:hash(n.body)*6};p.g.add(sp);starSprites.push(sp)})});
-  if(cur>=0)window.__notesUI(pieces[cur].a)}
+  if(cur>=0&&pieces[cur])window.__notesUI(pieces[cur].a)}
  // guestbook: a floating notebook near the entrance
  const book=new THREE.Group();book.position.set(0,1.9,-6-9*7.5);book.rotation.set(-.15,0,0);window.__book=book;window.__openBook=()=>openRead(GB);sc.add(book);
  const drawPage=(g,w,h)=>{g.fillStyle='#f4f1ea';g.fillRect(0,0,w,h);g.strokeStyle='#14141422';g.lineWidth=2;for(let y=110;y<h-20;y+=34){g.beginPath();g.moveTo(30,y);g.lineTo(w/2-24,y);g.moveTo(w/2+24,y);g.lineTo(w-30,y);g.stroke()}
@@ -427,7 +431,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  book.add(disc);const pages=disc,cover=disc;
  const vp=new THREE.BufferGeometry(),VN=260,va=new Float32Array(VN*3),vs=[];for(let i=0;i<VN;i++){vs.push({a:Math.random()*6.28,r:.3+Math.random()*3.4,s:.4+Math.random()*.8})}vp.setAttribute('position',new THREE.BufferAttribute(va,3));
  const vpts=new THREE.Points(vp,new THREE.PointsMaterial({map:tex(32,32,(g,w,h)=>{const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'#fff');gr.addColorStop(.4,'rgba(200,225,255,.8)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,32,32)}),color:0xcfe3ff,size:.12,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));book.add(vpts);
- const vl=new THREE.Sprite(new THREE.SpriteMaterial({map:ftex(512,140,(c,w,h)=>{c.textAlign='center';c.shadowColor='#000';c.shadowBlur=12;c.fillStyle='#eef2ff';c.font='bold 56px PiecesFlow,ui-rounded,sans-serif';c.fillText('Let GO',w/2,60);c.fillStyle='#aab4d0';c.font='28px PiecesFlow,ui-rounded,sans-serif';c.fillText('tap to leave a piece of – YOU',w/2,110)}),transparent:true,depthWrite:false}));vl.scale.set(4.4,1.2,1);vl.position.set(0,-3,0);book.add(vl);
+ const vl=new THREE.Sprite(new THREE.SpriteMaterial({map:ftex(512,140,(c,w,h)=>{c.textAlign='center';c.shadowColor='#000';c.shadowBlur=12;c.fillStyle='#eef2ff';c.font='bold 56px PiecesFlow,ui-rounded,sans-serif';c.fillText('Let GO',w/2,60);}),transparent:true,depthWrite:false}));vl.scale.set(4.4,1.2,1);vl.position.set(0,-3,0);book.add(vl);
  window.__vortex=(dt,T)=>{vU.t.value=T;disc.rotation.z=-T*.15;for(let i=0;i<VN;i++){const p=vs[i];p.a+=dt*p.s*(1.6/p.r);p.r-=dt*p.s*.35;if(p.r<.15){p.r=3.4;p.a=Math.random()*6.28}va[i*3]=Math.cos(p.a)*p.r;va[i*3+1]=Math.sin(p.a)*p.r;va[i*3+2]=Math.sin(p.a*2+T)*.05}vp.attributes.position.needsUpdate=true};
  // overlays
  const nw=$('nw'),nr=$('nr');let target=null,lastFocus=null,replyTo=null;
@@ -435,29 +439,35 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  function closeOv(o){o.classList.remove('on');lastFocus&&lastFocus.focus&&lastFocus.focus()}
  document.querySelectorAll('.ov').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv(o)});o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeOv(o)}})});
  const GB={t:'Let GO',slug:'guestbook'};
- function openWrite(a,keep){target=a;if(!keep)replyTo=null;$('nwT').textContent='Leave a piece of – YOU';$('nwS').textContent=a.slug==='guestbook'?'What you let GO, I collect.':'On '+a.t+'.';$('nwB').value='';$('nwC').textContent='0 / 280';$('nwGo').disabled=true;closeOv(nr);openOv(nw)}
+ function openWrite(a,keep){target=a;if(!keep)replyTo=null;$('nwT').textContent='Leave a piece of – YOU';$('nwS').textContent=a.slug==='guestbook'?'What you let GO, I collect.':'On '+a.t+'.';$('nwB').value='';$('nwC').textContent='0 / 280';$('nwGo').disabled=true;$('nwGo').textContent='Leave it';editing=null;closeOv(nr);openOv(nw)}
 
  function noteHTML(n,isReply){const by=n.is_artist?'<b>lipyourzipart ✦</b>':(n.name?esc(n.name):'someone');const f=foundSet().has(n.id);
-  return `<div class="note${isReply?' rep':''}" data-id="${n.id||''}"><p>${esc(n.body)}</p><div class="by">– ${by} · ${n.created_at?ago(n.created_at):''}${myIds().has(n.id)?'<span class="yours">yours</span>':''}${n.pending?'<span class="pend">only you see this</span>':''}</div>`+
-  (n.id?`<div class="acts"><button data-act="found" ${f?'disabled':''} aria-label="Like: this found me too">${f?'♥':'♡'} found me too${n.found?' · '+n.found:''}</button><button data-act="reply">reply back</button></div>`:'')+
+  return `<div class="note${isReply?' rep':''}" data-id="${n.id||''}"><p>${esc(n.body)}</p><div class="by">– ${by} · ${n.created_at?ago(n.created_at):''}${n.edited_at?'<span class="edt">· edited</span>':''}${myIds().has(n.id)?'<span class="yours">yours</span>':''}${n.pending?'<span class="pend">only you see this</span>':''}</div>`+
+  (n.id?`<div class="acts"><button data-act="found" ${f?'disabled':''} aria-label="Like: this found me too">${f?'♥':'♡'} found me too${n.found?' · '+n.found:''}</button><button data-act="reply">reply back</button>${myIds().has(n.id)?'<button data-act="edit">edit</button><button data-act="del" class="del">delete</button>':''}</div>`:'')+
   (isReply?'':`<div class="reps">${repliesOf(n.id).map(r=>noteHTML(r,1)).join('')}</div>`)+'</div>'}
- function openRead(a){target=a;const l=all(a.slug);$('nrT').textContent=a.slug==='guestbook'?'Let GO':'Pieces of – YOU';
+ function openRead(a){target=a;view='piece';const l=all(a.slug);$('nrT').textContent=a.slug==='guestbook'?'Let GO':'Pieces of – YOU';
   $('nrS').textContent=a.slug==='guestbook'?'What you let GO, I collect.':'Left on '+a.t+'.';$('nrW').style.display='';
   $('nrL').innerHTML=l.length?l.map(n=>noteHTML(n,0)).join(''):'<p class="empty">Nothing here yet. Be the first piece.</p>';if(!nr.classList.contains('on'))openOv(nr)}
  $('nrL').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const id=b.closest('.note').dataset.id;const act=b.dataset.act;
   if(act==='reply'){const n0=notes.find(n=>n.id===id);if(!n0)return;replyTo=n0.parent?notes.find(n=>n.id===n0.parent)||n0:n0;replyTo={...replyTo,quote:n0.body};target=pieceObj(replyTo.piece);openWrite(target,true);$('nwT').textContent='Reply';$('nwS').textContent='To: “'+replyTo.quote.slice(0,60)+(replyTo.quote.length>60?'…':'')+'”';return}
   if(act==='found'){const fs=foundSet();if(fs.has(id))return;fs.add(id);try{localStorage.setItem(LSF,JSON.stringify([...fs]))}catch(_){}b.disabled=true;
    try{const r=await fetch(SUPA_URL+'/rest/v1/rpc/found_me',{method:'POST',headers:H,body:JSON.stringify({note:id})});const v=await r.json();const n=notes.find(x=>x.id===id);if(n&&typeof v==='number')n.found=v;b.textContent='♥ found me too'+(n&&n.found?' · '+n.found:'')}catch(_){}return}
+  if(act==='edit'){const n=notes.find(x=>x.id===id);if(!n)return;openWrite(pieceObj(n.piece),true);editing=n;$('nwT').textContent='Edit your piece';$('nwS').textContent='';$('nwB').value=n.body;$('nwC').textContent=n.body.length+' / 280';$('nwGo').disabled=false;$('nwGo').textContent='Save';return}
+  if(act==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='delete? tap again';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='delete'}},3000);return}
+   b.disabled=true;let ok=false;try{const r=await fetch(SUPA_URL+'/rest/v1/rpc/delete_note',{method:'POST',headers:H,body:JSON.stringify({p_id:id,p_key:myKey()})});ok=r.ok&&(await r.json())===true}catch(_){}
+   if(ok){notes=notes.filter(x=>x.id!==id&&x.parent!==id);draw();updateMine();rerender();toast('Deleted ✦')}else{b.disabled=false;toast('Could not delete this one')}return}
   if(act==='report'){if(!confirmReport(b))return;try{await fetch(SUPA_URL+'/rest/v1/rpc/report_note',{method:'POST',headers:H,body:JSON.stringify({note:id})})}catch(_){}b.textContent='reported';b.disabled=true}});
  function confirmReport(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='report? tap again';setTimeout(()=>{if(!b.disabled){delete b.dataset.sure;b.textContent='report'}},3000);return false}
- $('mineB').onclick=openMine;$('rpill').onclick=openMine;
+ $('mineB').onclick=openMine;$('goB').onclick=()=>openRead(GB);$('rpill').onclick=openMine;
  $('nrW').onclick=()=>{replyTo=null;openWrite(target)};
  $('nwB').addEventListener('input',()=>{const n=$('nwB').value.trim().length;$('nwC').textContent=$('nwB').value.length+' / 280';$('nwGo').disabled=!n});
  $('nwGo').onclick=async()=>{const body=$('nwB').value.trim().slice(0,280),name=$('nwN').value.trim().slice(0,40);if(!body)return;
   if(/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|ly|me|co|xyz|link|site|ru|tk)\b)/i.test(body)){toast('No links here, just YOU ✦');return}
-  $('nwGo').disabled=true;$('nwGo').textContent='…';const rec={id:uuid(),piece:target.slug,name:name||null,body};if(replyTo)rec.parent=replyTo.id;
+  if(editing){$('nwGo').disabled=true;$('nwGo').textContent='…';let ok=false,msg='';try{const r=await fetch(SUPA_URL+'/rest/v1/rpc/edit_note',{method:'POST',headers:H,body:JSON.stringify({p_id:editing.id,p_key:myKey(),p_body:body})});if(r.ok)ok=(await r.json())===true;else{const j=await r.json().catch(()=>({}));msg=j.message||''}}catch(e){}
+   $('nwGo').disabled=false;$('nwGo').textContent='Save';if(ok){editing=null;closeOv(nw);await load();rerender();toast('Edited ✦')}else toast(/link/.test(msg)?'No links here, just YOU ✦':'Could not save. Try again?');return}
+  $('nwGo').disabled=true;$('nwGo').textContent='…';const rec={id:uuid(),piece:target.slug,name:name||null,body,owner_key:myKey()};if(replyTo)rec.parent=replyTo.id;
   let ok=true,msg='';if(online){try{const r=await fetch(SUPA_URL+'/rest/v1/notes',{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify(rec)});ok=r.ok;if(!ok){const j=await r.json().catch(()=>({}));msg=j.message||''}}catch(e){ok=false}}
-  if(ok){addId(rec.id);const m=mine();m.push({...rec,created_at:new Date().toISOString()});saveMine(m);
+  if(ok){addId(rec.id);const m=mine();m.push({...rec,owner_key:undefined,created_at:new Date().toISOString()});saveMine(m);
    try{fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3F,subject:(replyTo?'New reply on ':'New piece of YOU on ')+target.t,from_name:'Lost & Found – YOU',message:body,name:name||'someone',piece:target.t,reply_to_note:replyTo?replyTo.body:''})}).catch(()=>{})}catch(e){}
    closeOv(nw);const wasReply=!!replyTo;replyTo=null;await load();draw();toast(wasReply?'Reply left ✦':'Your piece is in the galaxy ✦');if(wasReply)openRead(target)}
   else toast(/slow/.test(msg)?'Slow down a little ✦':/link/.test(msg)?'No links here, just YOU ✦':'Could not send. Try again?');
@@ -468,10 +478,10 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
   const w=document.createElement('a');w.className='btn alt';w.href='#';w.textContent='Leave a piece of – YOU';w.onclick=e=>{e.preventDefault();openWrite(a)};row.appendChild(w);
   if(c){const r=document.createElement('a');r.className='btn alt';r.href='#';r.textContent=`✦ ${c} left here`;r.onclick=e=>{e.preventDefault();openRead(a)};row.appendChild(r)}};
  // clicks on stars / book
- window.__noteHit=ray=>{const h=ray.intersectObjects(starSprites.concat([pages,cover]))[0];if(!h)return false;
-  if(h.object===pages||h.object===cover){openRead(GB);return true}openRead(h.object.userData.piece.a);return true};
+ window.__noteHit=ray=>{const h=ray.intersectObjects(starSprites.concat([pages,vl]))[0];if(!h)return false;
+  if(h.object===pages||h.object===vl){openRead(GB);return true}openRead(h.object.userData.piece.a);return true};
  // twinkle
- const tw=()=>{const T=performance.now()/1000;starSprites.forEach(s=>{s.material.opacity=.6+.4*Math.sin(T*2+s.userData.ph)});book.position.y=1.9+Math.sin(T*.8)*.06;book.rotation.y=Math.sin(T*.3)*.12;if(window.__vortex)window.__vortex(1/60,T);requestAnimationFrame(tw)};tw();
+ const tw=()=>{const T=performance.now()/1000;starSprites.forEach(s=>{s.material.opacity=.6+.4*Math.sin(T*2+s.userData.ph)});book.position.y=1.9+Math.sin(T*.8)*.06;book.rotation.y=Math.sin(T*.3)*.12;if(window.__vortex)window.__vortex(1/60,T);const gb=$('goB'),near=pos.distanceTo(book.position)<15&&!document.querySelector('.ov.on');if(gb.classList.contains('on')!==near)gb.classList.toggle('on',near);requestAnimationFrame(tw)};tw();
  setTimeout(draw,1200);load();setInterval(load,60000);
 }
 $('count').textContent=`– / ${pieces.length}`;
