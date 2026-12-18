@@ -671,8 +671,9 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  const evUp=e=>+new Date(e.starts_at)>Date.now()-3*36e5;
  function evHTML(id,e){const d=new Date(e.starts_at),now=new Date(),past=!evUp(e),today=!past&&sameDay(d,now),me=goingSet().has(id),g=e.going||0;
   return `<div class="ev${past?' past':''}"><div class="evd"><b>${d.getDate()}</b><i>${d.toLocaleDateString('en-GB',{month:'short'})}</i></div><div class="evi"><div class="evt">${today?'<em>today</em>':esc(d.toLocaleDateString('en-GB',{weekday:'long'}))} · ${evTime(d)}</div>${e.place?'<div class="evp">📍 '+esc(e.place)+'</div>':''}${e.link?'<a class="evl" href="'+esc(e.link)+'" target="_blank" rel="noopener nofollow ugc">open link ↗</a>':''}</div>${past?`<span class="evg">${g?g+' went':'it happened'}</span>`:`<button data-act="going" class="evgo${me?' on':''}" aria-pressed="${me}">${me?'going ✦':'I’m going ✦'}${g?' <i>'+g+'</i>':''}</button>`}</div>`}
+ {let first=false;try{first=!localStorage.getItem('myg_bdseen')}catch(_){}if(first)addEventListener('pagehide',()=>{try{if(!localStorage.getItem('myg_bdseen'))localStorage.setItem('myg_bdseen',new Date().toISOString())}catch(_){}})}
  function updateBoard(){const ls=(()=>{try{return localStorage.getItem('myg_bdseen')||''}catch(e){return''}})(),L=all('board'),nw=L.filter(n=>n.created_at&&n.created_at>ls&&!myIds().has(n.id)),ann=nw.filter(n=>n.is_artist);
-  $('bdN').textContent=nw.length?String(nw.length):'';
+  $('bdN').textContent=nw.length&&ls?String(nw.length):'';
   const gs=goingSet(),now=new Date(),td=now.toDateString(),seenTd=(()=>{try{return localStorage.getItem('myg_evtoday')||''}catch(e){return''}})();
   const today=L.filter(n=>EV[n.id]&&gs.has(n.id)&&evUp(EV[n.id])&&sameDay(new Date(EV[n.id].starts_at),now)),nev=nw.filter(n=>EV[n.id]&&evUp(EV[n.id])).sort((a,b)=>EV[a.id].starts_at<EV[b.id].starts_at?-1:1);
   let pick=null,txt='';if(today.length&&seenTd!==td){pick=today[0];txt='✦ today: '+evTitle(pick)+' · '+evTime(new Date(EV[pick.id].starts_at));try{localStorage.setItem('myg_evtoday',td)}catch(e){}}
