@@ -124,6 +124,7 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 #tools #lgB{border-radius:50%;padding:0;font-weight:400;background:#ffffff14;color:inherit;border:1px solid #ffffff30;box-shadow:0 0 14px #8fb4ff66;display:inline-block;animation:none}#tools #lgN{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#111;font:700 11px/18px system-ui;padding:0 4px}
 .onc{position:relative}.onxx{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:#1414140f;color:#141414;font-size:20px;line-height:34px;padding:0;cursor:pointer}
 .k1{background:linear-gradient(135deg,#e05a5a,#f2d04b 50%,#3fb6d8)!important;border-radius:2px!important;width:8px!important;height:11px!important}.k2{background:conic-gradient(#5b9cff,#e0245e,#f2d04b,#5fcf7a,#7a3df0,#5b9cff)!important}.bml span{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.bml span i{margin:0!important}.k6{background:none!important;box-shadow:inset 0 0 0 2px #fff}
+#pv .orow{display:flex}#pv .orow>*{flex:1 1 0;min-width:0}#pv .orow #pvIG{flex:0 0 44px;font-size:18px;padding:0}.pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:2px}.pst{min-width:0}.pst span{font-size:12px}#pvG{display:none!important}@media(max-width:420px){.phead{gap:12px;padding-right:34px}.pav{width:70px!important;height:70px!important}.pst b{font-size:17px}.pst span{font-size:11.5px}}
 </style>
 <canvas id="c" aria-label="3D gallery"></canvas>
 <header id="top"><h1>Lost &amp; Found – YOU<span>an art universe</span></h1></header>
@@ -913,7 +914,7 @@ if((window.__orbStars||[]).includes(h.object)){const nm=h.object.userData.name,p
  let curP=null;
  $('pvU').onclick=async()=>{if(!curP)return;await unorbit(keyOf(curP));toast('You left the orbit of '+curP.name)};
  function drawO(){if(!curP)return;const k=keyOf(curP),n=orbits[k]||0,on=mineO().has(k),b=$('pvO');b.classList.toggle('on',on);b.textContent=on?'✦ Orbiting':'Orbit ✦';b.disabled=on;$('pvU').style.display=on?'':'none';
-  const ig=curP.home?'lipyourzipart':(curP.owner||'').startsWith('@')?curP.owner.slice(1):'';const a=$('pvIG');if(ig){a.style.display='';a.href='https://instagram.com/'+encodeURIComponent(ig);a.textContent='Instagram'}else a.style.display='none'}
+  const ig=curP.home?'lipyourzipart':(curP.owner||'').startsWith('@')?curP.owner.slice(1):'';const a=$('pvIG');if(ig){a.style.display='';a.href='https://instagram.com/'+encodeURIComponent(ig);a.textContent='@';a.title='@'+ig;a.setAttribute('aria-label','@'+ig)}else a.style.display='none'}
 
  // ---- names in orbit ----
  const H2={apikey:KEY,'Content-Type':'application/json'};
