@@ -39,6 +39,7 @@ button.p{background:#141414;color:#f4f1ea}button.d{border-color:#a3261b;color:#a
 <h2>🚩 Reported messages <span id="rmN" class="nb"></span></h2><div id="rms"><p class="empty">Loading…</p></div>
 <h2>🌀 What was let go <span id="lgNn" class="nb"></span></h2><div id="lgs"><p class="empty">Loading…</p></div>
 <h2>Messages <span id="newN" class="nb"></span></h2><div id="msgs"><p class="empty">Loading…</p></div>
+<h2>📅 Events waiting <span id="evN" class="nb"></span></h2><div id="evs"><p class="empty">Loading…</p></div>
 <h2>Galaxies waiting</h2><div id="gxs"><p class="empty">Loading…</p></div>
 <h2>Planets waiting</h2><div id="claims"><p class="empty">Loading…</p></div>
 <h2>In the galaxy</h2><div id="planets"><p class="empty">Loading…</p></div>
@@ -205,7 +206,12 @@ $('rps').addEventListener('click',async e=>{const b=e.target.closest('button[dat
 async function loadRm(){let L=null;try{L=await rpc('admin_dm_reports',{p_secret:SEC})}catch(e){}const box=$('rms');if(L===null){box.innerHTML='<p class="empty">Could not load.</p>';return}
  $('rmN').textContent=L.length?L.length+'':'';box.innerHTML=L.length?L.map(x=>`<div class="card one"><div><span class="meta">from ${esc(x.sender||'someone')} · ${ago(x.at)} · reported ${x.reports}×</span><p>${esc(x.body)}</p><div class="row"><button data-rm="del" data-id="${x.message}">Delete message</button> <button data-rm="ok" data-id="${x.message}">It's fine</button></div></div></div>`).join(''):'<p class="empty">No reported messages ✦ (you never see anyone\'s chats, only a single message someone reports)</p>'}
 $('rms').addEventListener('click',async e=>{const b=e.target.closest('button[data-rm]');if(!b)return;b.disabled=true;try{await rpc('admin_dm_remove',{p_secret:SEC,p_message:+b.dataset.id,p_delete:b.dataset.rm==='del'});toast(b.dataset.rm==='del'?'Message deleted':'Kept ✦')}catch(e){toast('Could not do it')}loadRm()});
-async function loadAll(){loadMsgs();loadGx();loadLg();setTimeout(loadRp,1500);setTimeout(loadRm,1700);
+async function loadEv(){let L=null;try{L=await rpc('admin_events_waiting',{p_secret:SEC})}catch(e){}const box=$('evs');if(L===null){box.innerHTML='<p class="empty">Could not load.</p>';return}
+ $('evN').textContent=L.length?L.length+' new':'';const fmt=t=>new Date(t).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ box.innerHTML=L.length?L.map(x=>`<div class="card one"><div><span class="meta">from 🪐 ${esc(x.requested_by||x.name||'a planet')} · asked ${ago(x.created_at)}</span><p><b>${esc(x.body)}</b></p><p>📅 ${fmt(x.starts_at)}${x.place?' · 📍 '+esc(x.place):''}${x.link?' · <a href="'+esc(x.link)+'" target="_blank" rel="noopener">link ↗</a>':''}</p><div class="row"><button data-ev="ok" data-id="${x.id}">Yes, announce it ✦</button> <button data-ev="no" data-id="${x.id}">No</button></div></div></div>`).join(''):'<p class="empty">No events waiting ✦</p>'}
+$('evs').addEventListener('click',async e=>{const b=e.target.closest('button[data-ev]');if(!b)return;if(b.dataset.ev==='no'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='sure? it will be removed';return}b.disabled=true;
+ try{await rpc('admin_event_decide',{p_secret:SEC,p_id:b.dataset.id,p_ok:b.dataset.ev==='ok'});toast(b.dataset.ev==='ok'?'Announced ✦':'Removed')}catch(e){toast('Could not do it')}loadEv()});
+async function loadAll(){loadMsgs();loadGx();loadLg();loadEv();setTimeout(loadRp,1500);setTimeout(loadRm,1700);
  try{claims=await rpc('admin_claims',{p_secret:SEC})}catch(e){if(/nope/.test(e.message)){lock('Wrong passphrase');return}claims=[];$('claims').innerHTML='<p class="empty">Could not load. Did you run planet-claims.sql?</p>'}
  try{const r=await fetch(URL+'/rest/v1/planets?select=*&order=created_at.desc',{headers:{apikey:KEY}});planets=r.ok?await r.json():[]}catch(e){planets=[]}
  claims.forEach(c=>{c._d=PD.unique(c.id+':'+(rolls[c.id]||0),c.wish,takenSigs(c.id),c.color)});
