@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lost & Found – YOU · lipyourzipart</title>
-<meta name="claude:search" content="A walk-through 3D virtual art gallery for the artist lipyourzipart. Visitors move through a dark, starry room, stop in front of framed drawings under spotlights, and tap a piece to see it up close and collect it as an art print or card. Like an online museum or virtual exhibition.">
+<meta name="claude:search" content="A walk-through 3D virtual art gallery for the artist lipyourzipart. Visitors move through a dark, starry room, stop in front of framed drawings under spotlights, and tap a planet to visit it up close and collect it as an art print or card. Like an online museum or virtual exhibition.">
 <meta name="description" content="An art universe by lipyourzipart. Step in, find what finds YOU.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lipyourzipart.com/gallery/">
@@ -187,10 +187,11 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
  #nr.cal .card{max-height:none}
 }
 .ov.on>.card{animation:pgin .22s ease}@keyframes pgin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#prev,#next,#tour{display:none!important}.bml span:first-child{display:none}
 </style>
 <canvas id="c" aria-label="3D gallery"></canvas>
 <header id="top"><h1>Lost &amp; Found – YOU<span>an art universe</span></h1></header>
-<div id="hint">drag to look around · tap a piece to see it</div>
+<div id="hint">drag to look around · tap a planet to visit it</div>
 <nav id="nav"><button id="prev" aria-label="Previous piece">‹</button><span id="count"></span><button id="next" aria-label="Next piece">›</button></nav>
 <nav id="tabs" aria-label="Main"><button type="button" data-t="u" class="on" aria-label="Universe"><span>✦</span><i>universe</i></button><button type="button" data-t="s" aria-label="Search"><span>⌕</span><i>search</i></button><button type="button" data-t="e" aria-label="Events"><span>📅</span><i>events</i></button><button type="button" data-t="m" aria-label="Messages"><span>💬<b id="tbM"></b></span><i>messages</i></button><button type="button" data-t="p" aria-label="Profile"><span id="tbP">👤</span><i>you</i></button></nav>
 <div id="tools" role="toolbar" aria-label="View tools"><button id="homeB" aria-label="Start here" title="Start here" data-l="start here">⌂</button><button id="srB" aria-label="Search" title="Search" data-l="search">⌕</button><button id="myPB" aria-label="Back to my planet" title="My planet" data-l="my planet" hidden>🪐</button><span class="tsep"></span><button id="bdB" aria-label="Events: the calendar of this universe" title="Events" data-l="events">📅<i id="bdN"></i></button><button id="lgB" aria-label="Let GO" title="Let GO" data-l="let GO">🌀<i id="lgN"></i></button><button id="mineB" aria-label="Your pieces, replies and tags" title="Your pieces" data-l="your pieces" hidden>✉<i id="mineN"></i></button><span class="tsep"></span><button id="tour" aria-label="Play guided tour" title="Guided tour" data-l="guided tour">▶</button><button id="cons" hidden aria-label="The pieces that found YOU" title="The pieces that found YOU" data-l="your path">✦</button><button id="helpB" aria-label="How it works" title="How it works" data-l="how it works">?</button><button id="gyB" aria-label="Look around by moving your phone" aria-pressed="false" title="Look around" data-l="look around" hidden>◎</button><span class="tsep tv"></span><button id="zin" aria-label="Zoom in" title="Closer" data-l="closer">+</button><button id="zout" aria-label="Zoom out" title="Step back" data-l="step back">−</button><button id="fs" aria-label="Full screen" title="Full screen" data-l="full screen">⛶</button><span class="tsep"></span><button id="share" aria-label="Share" title="Share" data-l="share">↗</button></div>
@@ -255,7 +256,7 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 <div class="ov" id="nr" role="dialog" aria-modal="true" aria-labelledby="nrT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
 <h3 id="nrT"></h3><p class="sub" id="nrS"></p><div id="nrL"></div><button class="wbtn" id="nrW">Leave a piece of – YOU</button></div></div>
 <aside id="panel" aria-live="polite"><button class="more" id="more" aria-expanded="false">more</button><button class="x" id="close" aria-label="Close">×</button><h2 id="pt"></h2><div class="no" id="pn"></div><p id="pd"></p><button id="tw" class="twin" hidden></button><div class="row" id="pl"></div></aside>
-<div id="load"><div><b>Lost &amp; Found<br>– YOU</b><button id="enter" disabled>get lost</button><i>an art universe, built by all of YOU ✦</i><span id="lp">hanging the art…</span></div><small id="sig">lipyourzipart</small></div>
+<div id="load"><div><b>Lost &amp; Found<br>– YOU</b><button id="enter" disabled>get lost</button><i>an art universe, built by all of YOU ✦</i><span id="lp"></span></div><small id="sig">lipyourzipart</small></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -501,7 +502,7 @@ function funTex(i,hue){const kind=PATS[i%PATS.length],S=256,c=document.createEle
 const loader=new THREE.TextureLoader();const pieces=[];let loaded=0;
 function placeholder(t){return tex(600,800,(g,w,h)=>{g.fillStyle='#16161c';g.fillRect(0,0,w,h);g.strokeStyle='#ffffff30';g.setLineDash([10,10]);g.strokeRect(30,30,w-60,h-60);g.fillStyle='#9b978f';g.font='40px sans-serif';g.textAlign='center';g.fillText(t,w/2,h/2)})}
 const plates=[];function plate(a){return tex(512,160,(g,w,h)=>{g.textAlign='center';g.fillStyle='#f4f1ea';g.shadowColor='#000';g.shadowBlur=12;g.font='bold 58px PiecesFlow,ui-rounded,system-ui,sans-serif';g.fillText(a.t,w/2,74);g.font='30px PiecesFlow,ui-rounded,system-ui,sans-serif';g.fillStyle='#b9bcc6';g.fillText(a.no,w/2,124)})}
-ART.forEach((a,i)=>{const s=spots[i];if(!s)return;
+(window.__TRAIL?ART:[]).forEach((a,i)=>{const s=spots[i];if(!s)return;
  const g=new THREE.Group();g.position.copy(s.p);g.rotation.y=s.ry;sc.add(g);
  const artM=new THREE.MeshStandardMaterial({map:placeholder(a.t),roughness:.6});const backM=new THREE.MeshBasicMaterial({map:artM.map,color:0xe8e6e0});
  const art=new THREE.Mesh(new THREE.PlaneGeometry(1,1),artM);art.position.z=.05;g.add(art);
@@ -544,10 +545,10 @@ function done(){loaded++;const rd=Math.min(3,pieces.length);$('lp').textContent=
 let intro=true;
 function enter(){if(!intro)return;intro=false;setTimeout(()=>window.__gyHint&&window.__gyHint(),4500);setTimeout(()=>window.__gyAuto&&window.__gyAuto(),3000);track('enter');$('load').style.opacity=0;setTimeout(()=>$('load').remove(),1300);document.body.classList.remove('intro');const h=location.hash.slice(1),hp=pieces.find(p=>p.a.slug===h);if(hp){fly=1;tgtPos=new THREE.Vector3(0,1.7,2.5);setTimeout(()=>go(hp.i),2600)}else goHome(1)}
 function goHome(first){pitchT=.2;cur=-1;fly=1;{const hp=(window.__planets||[]).find(g=>g.userData.home);focus=hp?hp.position.clone():null}const port=innerWidth<innerHeight;tgtPos=port?new THREE.Vector3(-1,3,0.5):new THREE.Vector3(-2.2,3,-2.5);tgtYaw=port?.58:.64;
- $('pt').textContent='lipyourzip';$('pn').textContent='the artist who started this universe';$('pd').textContent='Every piece floating here began on this planet. Follow them and see what finds YOU.';
- $('pl').innerHTML='';const b=document.createElement('a');b.className='btn';b.href='#';b.textContent='See the pieces ›';b.onclick=e=>{e.preventDefault();go(0)};$('pl').appendChild(b);const o=document.createElement('a');o.className='btn alt';o.style.display='inline-flex';o.href='/custom/';o.textContent='Made for YOU ✦';$('pl').appendChild(o);let ob=$('orbHome');if(!ob){ob=document.createElement('a');ob.id='orbHome';ob.href='#';ob.textContent='View profile ›';ob.className='btn alt';ob.style.display='inline-flex';ob.onclick=e=>{e.preventDefault();window.__openP&&window.__openP({name:'lipyourzip',home:1,pieces:ART.map(a=>a.slug)})};$('panel').appendChild(ob)}ob.hidden=false;
+ $('pt').textContent='lipyourzip';$('pn').textContent='the artist who started this universe';$('pd').textContent='The artist who started this universe. Her pieces live on her profile, waiting to find YOU.';
+ $('pl').innerHTML='';const b=document.createElement('a');b.className='btn';b.href='#';b.textContent='See the pieces ›';b.onclick=e=>{e.preventDefault();window.__openP&&window.__openP({name:'lipyourzip',home:1,pieces:ART.map(a=>a.slug)})};$('pl').appendChild(b);const o=document.createElement('a');o.className='btn alt';o.style.display='inline-flex';o.href='/custom/';o.textContent='Made for YOU ✦';$('pl').appendChild(o);let ob=$('orbHome');if(!ob){ob=document.createElement('a');ob.id='orbHome';ob.href='#';ob.textContent='View profile ›';ob.className='btn alt';ob.style.display='inline-flex';ob.onclick=e=>{e.preventDefault();window.__openP&&window.__openP({name:'lipyourzip',home:1,pieces:ART.map(a=>a.slug)})};$('panel').appendChild(ob)}ob.hidden=false;
  const nr=$('nrow');if(nr)nr.innerHTML='';{let t=0;try{t=+localStorage.getItem('myg_onb')||0}catch(_){}if(first===1){$('panel').classList.remove('on');let mem=false;try{mem=!!(localStorage.getItem('myg_admin')||localStorage.getItem('myg_pkey')||localStorage.getItem('myg_name'))}catch(_){}if(!mem)setTimeout(()=>window.__onb&&window.__onb(0),1600);else setTimeout(()=>window.__startMine&&window.__startMine(),300)}else if(first)$('panel').classList.remove('on');else $('panel').classList.add('on')}$('count').textContent='home';try{history.replaceState(null,'',location.pathname)}catch(e){}}
-setTimeout(()=>{$('enter').disabled=false;$('lp').textContent=''},3500);
+setTimeout(()=>{$('enter').disabled=false;$('lp').textContent=''},1200);
 // camera control
 window.__homeCard=()=>{$('panel').classList.add('on')};window.__goHome=()=>{stopTour();goHome('q')};window.__goWide=()=>{stopTour();cur=-1;$('panel').classList.remove('on');window.__setFocus(new THREE.Vector3(0,2,-30));fly=1;tgtPos=new THREE.Vector3(0,20,18);tgtYaw=0;pitchT=-.4;$('count').textContent='·'};document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('img,canvas'))e.preventDefault()});document.addEventListener('dragstart',e=>{if(e.target.tagName==='IMG')e.preventDefault()});
 
@@ -583,7 +584,7 @@ window.__homeCard=()=>{$('panel').classList.add('on')};window.__goHome=()=>{stop
 {const ON=[
  {t:'Welcome to Lost & Found – YOU',s:'An art universe, built by all of YOU. Here is how it works, in four tiny steps.',cam:()=>{window.__setFocus(new THREE.Vector3(0,2,-30));fly=1;tgtPos=new THREE.Vector3(0,20,18);tgtYaw=0;pitchT=-.4}},
  {t:'Every planet is someone',s:'Artists, friends, people like YOU. Tap a planet to see who lives there, and orbit the ones you love ✦',cam:()=>{const P=(window.__col&&window.__col.filter(c=>!c.scenic))||[];const c=P[0];if(c&&window.__flyTo)window.__flyTo(c.g,c.r);else{fly=1;tgtPos=new THREE.Vector3(10,8,0);tgtYaw=.6;pitchT=0}}},
- {t:'Pieces that find YOU',s:'Art floats in the universe: drawings, photos, words, anything made by hand and heart. Tap one to see it up close, and collect the ones that find YOU.',cam:()=>{go(0);setTimeout(()=>$('panel').classList.remove('on'),50)}},
+ {t:'Pieces live on planets',s:'Drawings, photos, words, anything made by hand and heart. Open a planet’s profile to see its pieces, and collect the ones that find YOU.',cam:()=>{const P=(window.__col||[]).filter(c=>!c.scenic);const c=P[P.length-1];if(c&&window.__flyTo)window.__flyTo(c.g,c.r);$('panel').classList.remove('on')}},
  {t:'Let GO · Events · Orbit',s:'🌀 Let GO of what feels heavy. 📅 Find events in the calendar. ✦ Orbit planets to see their news.',cam:()=>{goBook()}},
  {t:'Where do YOU start?',s:'',cam:()=>{goHome('q')},last:1}];
  let step=0;const done=()=>{try{localStorage.setItem('myg_onb','1')}catch(_){}$('onb').hidden=true;setTimeout(()=>window.__flashLabels&&window.__flashLabels(),600);setTimeout(()=>window.__gyHint&&window.__gyHint(),2500)};
