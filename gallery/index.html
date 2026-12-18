@@ -1019,6 +1019,9 @@ if((window.__orbStars||[]).includes(h.object)){const nm=h.object.userData.name,p
  async function unorbit(k){const m=mineO();if(!m.has(k))return;m.delete(k);try{localStorage.setItem(LSO,JSON.stringify([...m]))}catch(e){}orbits[k]=Math.max(0,(orbits[k]||1)-1);drawO();ring(k);
   try{const r=await rpc('unorbit_planet',{k});const v=await r.json();if(typeof v==='number'){orbits[k]=v;drawO();ring(k)}}catch(e){}
   if(myName()){try{await rpc('unorbit_as',{p_key:devKey(),p_k:k})}catch(e){}}loadIn()}
+ // planet owners (and the artist) orbit under their planet's name, no need to ask
+ async function autoName(){if(myName())return true;let n='';try{if(isAdm())n='lipyourzip';else{const q=myP();n=q&&!q.home?q.name:''}}catch(_){}n=String(n||'').replace(/[^A-Za-z0-9._]/g,'').slice(0,24);if(n.length<2)return false;
+  let res='';try{const r=await rpc('claim_name',{p_name:n,p_key:devKey()});res=r.ok?await r.json():''}catch(_){}if(res!=='ok')return false;try{localStorage.setItem('myg_name',n)}catch(_){}return true}
  let afterName=null;
  function askName(then){afterName=then;$('nmI').value=myName();$('nmE').textContent='';$('nmS').textContent=then?'Orbit':'Save';$('nmA').style.display=then?'':'none';openOv2($('nm'))}
  $('nmI').addEventListener('input',()=>{$('nmE').textContent=''});
@@ -1036,7 +1039,7 @@ if((window.__orbStars||[]).includes(h.object)){const nm=h.object.userData.name,p
  $('nmA').onclick=async()=>{closeOv2($('nm'));const f=afterName;afterName=null;if(f)await f()};
  $('pvO').onclick=async()=>{if(!curP)return;const p=curP,k=keyOf(p);if(mineO().has(k))return;
   const go2=async()=>{await orbit(k);openP(p);toast('You are orbiting '+p.name+' ✦');if(k==='home')loadOrbStars()};
-  if(myName())await go2();else askName(go2)};
+  if(myName()||await autoName())await go2();else askName(go2)};
  // people orbiting the home planet: little stars circling it
  window.__orbStars=window.__orbStars||[];const orbT=tex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff');gr.addColorStop(.25,'rgba(230,220,255,.95)');gr.addColorStop(.6,'rgba(160,140,255,.35)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,w)});let orbG=null;
  const nameT=n=>ftex(512,96,(c,w,h)=>{c.textAlign='center';c.shadowColor='#000';c.shadowBlur=8;c.fillStyle='#efe9ff';c.font='600 40px PiecesFlow,ui-rounded,sans-serif';c.fillText(n,w/2,60)});
