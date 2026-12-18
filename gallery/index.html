@@ -467,9 +467,10 @@ let focus=null;window.__setFocus=v=>{focus=v?v.clone():null};let fly=0;let yaw=0
 // look around by turning the phone (optional, off by default)
 {const gb=$('gyB');let on=false,last=null,got=false;const R=Math.PI/180;
  if('DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches)gb.hidden=false;
- const onOri=e=>{if(!on||e.alpha==null||e.beta==null)return;got=true;const cur2={a:e.alpha,b:e.beta};if(!last||tgtPos||tgtYaw!=null){last=cur2;return}
-  let da=cur2.a-last.a;if(da>180)da-=360;if(da<-180)da+=360;let db=cur2.b-last.b;last=cur2;if(Math.abs(da)<.15&&Math.abs(db)<.15)return;
-  da*=R;db*=R;if(innerWidth>innerHeight)db=0;pitchT=null;
+ const q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),zee=new THREE.Vector3(0,0,1),eu=new THREE.Euler(),q0=new THREE.Quaternion(),fw=new THREE.Vector3();
+ const devLook=e=>{const so=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*R;eu.set(e.beta*R,e.alpha*R,-(e.gamma||0)*R,'YXZ');const q=new THREE.Quaternion().setFromEuler(eu);q.multiply(q1);q.multiply(q0.setFromAxisAngle(zee,-so));fw.set(0,0,-1).applyQuaternion(q);return{y:Math.atan2(-fw.x,-fw.z),p:Math.asin(Math.max(-1,Math.min(1,fw.y)))}};
+ const onOri=e=>{if(!on||e.alpha==null||e.beta==null)return;got=true;const L=devLook(e);if(!last||tgtPos||tgtYaw!=null){last=L;return}
+  let da=L.y-last.y;da=Math.atan2(Math.sin(da),Math.cos(da));let db=L.p-last.p;last=L;if(Math.abs(da)>1||Math.abs(db)>1)return;pitchT=null;
   if(focus){fly=0;const off=pos.clone().sub(focus),sp=new THREE.Spherical().setFromVector3(off);sp.theta-=da;sp.phi=Math.max(.12,Math.min(Math.PI-.12,sp.phi-db));pos.copy(focus).add(off.setFromSpherical(sp));const dir=focus.clone().sub(pos);yaw=Math.atan2(-dir.x,-dir.z);pitch=Math.atan2(dir.y,Math.hypot(dir.x,dir.z))}
   else{yaw+=da;pitch=Math.max(-1.45,Math.min(1.45,pitch+db))}};
  const set=v=>{on=v;last=null;gb.classList.toggle('on',v);gb.setAttribute('aria-pressed',v)};
