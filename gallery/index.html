@@ -196,6 +196,7 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 .txtp{display:flex!important;align-items:center;justify-content:center;padding:8px!important;background:linear-gradient(135deg,#2a1d5e,#0b1030)!important;color:#f4f1ea;text-align:center}.txtp span{font-size:12.5px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;font-family:PiecesFlow,ui-rounded,sans-serif}
 #po.words .pcap{margin-top:56px;font-size:19px;line-height:1.5;font-family:PiecesFlow,ui-rounded,sans-serif}#po .pcar[hidden],#po .pdots:empty{display:none}
 .pcm{margin:10px 20px 0;border-top:1px solid #1414140f;padding-top:8px}.cm p{margin:6px 0 0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}.cm small{font-size:11.5px;color:#8a857c}.cm small button{border:0;background:none;color:#c0213a;font:inherit;font-size:11.5px;padding:0;cursor:pointer}#poCF{display:flex;gap:6px;margin-top:8px}#poCI{flex:1;min-height:38px;border-radius:99px;padding:0 14px;font-size:15px;margin:0}#poCF button{border:0;background:none;color:#3d7bff;font:inherit;font-weight:700;cursor:pointer}
+.lockp{grid-column:1/-1;text-align:center;padding:18px 0}#pePrL[hidden]{display:none}
 </style>
 <canvas id="c" aria-label="3D gallery"></canvas>
 <header id="top"><h1>Lost &amp; Found – YOU<span>an art universe</span></h1></header>
@@ -212,7 +213,7 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 <div class="ov" id="nm" role="dialog" aria-modal="true" aria-labelledby="nmT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
 <h3 id="nmT">Your name in orbit</h3><p class="sub">Your @instagram or any name YOU like. Everyone who visits this planet sees it.</p>
 <form id="nmF"><label for="nmI">Name</label><input id="nmI" maxlength="25" required autocomplete="nickname" autocapitalize="off" spellcheck="false" placeholder="@yourname"><p class="nmE" id="nmE"></p>
-<button class="send" type="submit" id="nmS">Orbit</button> <button class="wbtn lv" type="button" id="nmA">orbit without a name</button></form></div></div>
+<button class="send" type="submit" id="nmS">Orbit</button> <button class="wbtn lv" type="button" id="nmA">orbit without a name</button><button class="wbtn lv" type="button" id="nmK">🔑 I already have a planet</button></form></div></div>
 <div class="ov" id="sr" role="dialog" aria-modal="true" aria-labelledby="srT"><div class="card"><button class="x" data-close aria-label="Close">×</button>
 <h3 id="srT">Find in the universe</h3><input id="srI" type="search" placeholder="a galaxy, a planet, a name, a piece…" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="srL"></div></div></div>
 <div id="onb" role="dialog" aria-live="polite" hidden><div class="onc"><button type="button" class="onxx" id="onC" aria-label="Close">×</button><div class="ond" id="onD"></div><h3 id="onT"></h3><p id="onS"></p><div class="onx" id="onX"></div><div class="onr"><button type="button" class="onsk" id="onK">Skip</button><span class="onrr"><button type="button" class="onbk" id="onP">‹ Back</button><button type="button" class="onn" id="onN">Next ›</button></span></div></div></div>
@@ -234,7 +235,7 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 <form id="peF"><label for="peB">About your planet</label><textarea id="peB" maxlength="150" placeholder="what lives here? what do YOU make?"></textarea><div class="meta"><span id="peC">0 / 150</span></div>
 <label for="peTg">What you make <span style="color:#8a857c">(up to 5, with commas)</span></label><input id="peTg" maxlength="110" placeholder="drawing, jewelry, music">
 <label for="peL">Your link <span style="color:#8a857c">(Instagram or shop)</span></label><input id="peL" maxlength="200" placeholder="https://" inputmode="url" autocapitalize="off">
-<label for="peSh">Your shop <span style="color:#8a857c">(optional: Shopier, Etsy, any shop)</span></label><input id="peSh" maxlength="200" placeholder="https://" inputmode="url" autocapitalize="off"><label>Planet color</label><div class="cpk" id="peK"></div><button class="send" type="submit" id="peS2">Save</button></form>
+<label for="peSh">Your shop <span style="color:#8a857c">(optional: Shopier, Etsy, any shop)</span></label><input id="peSh" maxlength="200" placeholder="https://" inputmode="url" autocapitalize="off"><label>Planet color</label><div class="cpk" id="peK"></div><label class="lgs" id="pePrL"><input type="checkbox" id="pePr"> 🔒 Private planet: only people in YOUR orbit see your pieces and your @</label><button class="send" type="submit" id="peS2">Save</button></form>
 <h3 id="peGh" style="font-size:20px;margin-top:22px">Your galaxy</h3><p class="sub" id="peGx"></p><div id="peGl" class="gxl"></div>
 <button class="wbtn" type="button" id="peNG">Found a galaxy of – YOUR own</button>
 <form id="ngF" hidden><label for="ngN">Galaxy name</label><input id="ngN" maxlength="30"><label for="ngM">What is it about? <span style="color:#8a857c">(optional)</span></label><textarea id="ngM" maxlength="200" placeholder="a manifesto, a mood, a reason to gather"></textarea>
@@ -243,9 +244,9 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 <h3 id="gxT"></h3><p class="sub" id="gxS"></p><p class="bio" id="gxM"></p><div id="gxL" class="gxl"></div><button class="wbtn ob" id="gxJ" hidden>Join this galaxy</button></div></div>
 <div class="ov" id="lg" role="dialog" aria-modal="true" aria-labelledby="lgT"><div class="card lgc"><button class="x" data-close aria-label="Close">×</button>
 <h3 id="lgT">Let GO</h3><p class="sub lg1">Write what feels heavy. Let it go. ✦</p>
-<textarea id="lgB2" maxlength="280" placeholder="what are YOU ready to let go of?"></textarea>
+<textarea id="lgB2" maxlength="777" placeholder="what are YOU ready to let go of?"></textarea>
 <label class="lgs"><input type="checkbox" id="lgS" checked> let others hold it with YOU (no name)</label><div class="dur" id="lgD" hidden><span>stays for</span><button type="button" data-d="1">1 day</button><button type="button" data-d="3">3 days</button><button type="button" data-d="7" class="on">7 days</button><button type="button" data-d="0">until I take it down</button></div>
-<div class="meta"><span id="lgC2">0 / 280</span><button class="send" id="lgGo" disabled>Let it GO</button></div>
+<div class="meta"><span id="lgC2">0 / 777</span><button class="send" id="lgGo" disabled>Let it GO</button></div>
 <div class="lgfh" id="lgFeedH"><b>✦ let go lately</b><button type="button" id="lgNew" hidden></button></div><div id="lgL"><p class="empty">Nothing shared yet.</p></div>
 <details class="lgy" id="lgYours"><summary>your papers</summary><div id="lgMine"></div></details>
 <p class="sub lgn" id="lgCt"></p><p class="sub lgh">Some things are too heavy to let GO alone. Reach out to someone you trust, or a helpline near YOU ✦</p></div></div>
@@ -575,6 +576,8 @@ window.__homeCard=()=>{$('panel').classList.add('on')};window.__goHome=()=>{stop
  $('exG').onclick=()=>mark();$('exO').onclick=()=>{const b=exFor;mark();b&&b.click()};
  window.__flashLabels=()=>{const t=$('tools');t.classList.add('lbls');setTimeout(()=>t.classList.remove('lbls'),6000)}}
 
+// a tap on the universe never also presses a button that appears under the finger
+{let up=0;cv.addEventListener('pointerup',()=>{up=Date.now()});document.addEventListener('click',e=>{if(Date.now()-up<450&&e.target!==cv&&e.target.closest&&e.target.closest('a,button')&&!e.target.closest('#tabs,#tools')){e.preventDefault();e.stopPropagation()}},true)}
 // ---------- bottom bar: one app, many pages ----------
 {const T=$('tabs');const pages={p:['pv','po','pnew'],m:['dm','dmc','act','dmg'],l:['lg'],s:['sr']};
  const closeAll=()=>{document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'));const bm=$('bm');if(bm)bm.classList.remove('on');$('panel').classList.remove('on')};
@@ -824,7 +827,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  window.__vortex=(dt,T)=>{vU.t.value=T;disc.rotation.z=-T*.15;for(let i=0;i<VN;i++){const p=vs[i];p.a+=dt*p.s*(1.6/p.r);p.r-=dt*p.s*.35;if(p.r<.15){p.r=3.4;p.a=Math.random()*6.28}va[i*3]=Math.cos(p.a)*p.r;va[i*3+1]=Math.sin(p.a)*p.r;va[i*3+2]=Math.sin(p.a*2+T)*.05}vp.attributes.position.needsUpdate=true};
  // overlays
  const nw=$('nw'),nr=$('nr');let target=null,lastFocus=null,replyTo=null;
- function openOv(o){lastFocus=document.activeElement;o.classList.add('on');stopTour&&stopTour();setTimeout(()=>{const f=o.querySelector('textarea,button.wbtn,button.x');f&&f.focus()},30)}
+ function openOv(o){lastFocus=document.activeElement;o.style.pointerEvents='none';setTimeout(()=>{o.style.pointerEvents=''},450);o.classList.add('on');stopTour&&stopTour();setTimeout(()=>{const f=o.querySelector('textarea,button.wbtn,button.x');f&&f.focus()},30)}
  function closeOv(o){o.classList.remove('on');lastFocus&&lastFocus.focus&&lastFocus.focus()}
  document.querySelectorAll('.ov').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv(o)});o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeOv(o)}})});
  const GB={t:'Let GO',slug:'guestbook'},BD={t:'Events',slug:'board'};
@@ -920,7 +923,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  $('nwM').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;const ta=$('nwB'),pos=ta.selectionStart,before=ta.value.slice(0,pos).replace(/@([A-Za-z0-9._]{0,24})$/,'@'+b.dataset.n+' ');ta.value=before+ta.value.slice(pos);ta.focus();ta.selectionStart=ta.selectionEnd=before.length;$('nwM').innerHTML='';ta.dispatchEvent(new Event('input'))});
  // ---- Let GO: a quiet ritual ----
  const lgov=$('lg');let LGN=0;
- function openLetGo(){$('lgB2').value='';$('lgC2').textContent='0 / 280';$('lgGo').disabled=true;$('lgS').checked=true;$('lgD').hidden=true;$('lgD').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.d==='7'));$('lgCt').textContent=LGN?LGN.toLocaleString()+' things let go so far':'';openOv(lgov);loadPapers();try{localStorage.setItem('myg_lgheld',String(heldTotal))}catch(_){}$('lgpill').classList.remove('on')}
+ function openLetGo(){$('lgB2').value='';$('lgC2').textContent='0 / 777';$('lgGo').disabled=true;$('lgS').checked=true;$('lgD').hidden=true;$('lgD').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.d==='7'));$('lgCt').textContent=LGN?LGN.toLocaleString()+' things let go so far':'';openOv(lgov);loadPapers();try{localStorage.setItem('myg_lgheld',String(heldTotal))}catch(_){}$('lgpill').classList.remove('on')}
  window.__openLetGo=openLetGo;
  // ---- shared papers: read them, hold them with any emoji, and sign your own ----
  $('lgS').addEventListener('change',()=>{if(!$('lgS').checked)$('lgD').hidden=true});$('lgS').parentElement.addEventListener('dblclick',()=>{$('lgD').hidden=!$('lgD').hidden});
@@ -956,7 +959,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
   if(b.dataset.add){const inp=document.createElement('input');inp.setAttribute('aria-label','your emoji');inp.placeholder='🙂';inp.inputMode='text';b.replaceWith(inp);inp.focus();
    inp.addEventListener('input',()=>{const g=firstEmoji(inp.value);if(g){hold(id,g)}else if(inp.value.trim())inp.value=''});inp.addEventListener('blur',()=>setTimeout(drawPapers,200))}});
  $('lgMine').addEventListener('click',async e=>{const b=e.target.closest('button[data-m]');if(!b)return;const id=b.closest('.pap').dataset.id,m=b.dataset.m;let nm=null;
-  if(m==='edit'){const card=b.closest('.pap'),pp=card.querySelector('p');if(card.querySelector('textarea'))return;const cur=(MINE.find(x=>x.id===id)||{}).body||'';pp.innerHTML='<textarea maxlength="280" style="width:100%;min-height:70px"></textarea><button type="button" data-m="esave">save</button>';pp.querySelector('textarea').value=cur;pp.querySelector('textarea').focus();return}
+  if(m==='edit'){const card=b.closest('.pap'),pp=card.querySelector('p');if(card.querySelector('textarea'))return;const cur=(MINE.find(x=>x.id===id)||{}).body||'';pp.innerHTML='<textarea maxlength="777" style="width:100%;min-height:70px"></textarea><button type="button" data-m="esave">save</button>';pp.querySelector('textarea').value=cur;pp.querySelector('textarea').focus();return}
   if(m==='esave'){const t=b.closest('.pap').querySelector('textarea').value.trim();if(!t)return;b.disabled=true;let ok=false;try{const r=await fetch(SUPA_URL+'/rest/v1/rpc/edit_letgo',{method:'POST',headers:H,body:JSON.stringify({p_id:id,p_key:myKey(),p_body:t})});ok=r.ok&&(await r.json())===true}catch(_){}toast(ok?'Edited ✦':'Could not save. Try again?');await loadPapers();return}if(m==='pick'){const d=b.closest('.pap').querySelector('.dur');d.hidden=!d.hidden;return}
   if(m==='sign'){try{nm=localStorage.getItem('myg_name')||''}catch(_){nm=''}if(!nm){nm=(prompt('Sign it with which name?')||'').trim();if(!nm)return}}
   let ok=false;try{const r=await fetch(SUPA_URL+'/rest/v1/rpc/mark_letgo',{method:'POST',headers:H,body:JSON.stringify({p_id:id,p_key:myKey(),p_action:m,p_name:m==='sign'?nm:null,p_days:b.dataset.d!=null?+b.dataset.d:null})});ok=r.ok&&(await r.json())===true}catch(_){}
@@ -964,8 +967,8 @@ R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),k=1-Math.pow(.02
  // when others hold what you let go, tell you once
  setTimeout(async()=>{await loadMine();let seen=0;try{seen=+localStorage.getItem('myg_lgheld')||0}catch(_){}const nw=heldTotal-seen;if(nw>0){$('lgpill').textContent='✦ '+nw+(nw>1?' people':' person')+' held what YOU let go';const sh=()=>{const Ld=$('load');if(Ld&&getComputedStyle(Ld).display!=='none'&&+getComputedStyle(Ld).opacity>0.1){setTimeout(sh,800);return}$('lgpill').classList.add('on');setTimeout(()=>$('lgpill').classList.remove('on'),14000)};sh()}},2500);
  $('lgpill').onclick=()=>{$('lgpill').classList.remove('on');openLetGo()};
- $('lgB2').addEventListener('input',()=>{const n=$('lgB2').value.trim().length;$('lgC2').textContent=$('lgB2').value.length+' / 280';$('lgGo').disabled=!n});
- $('lgGo').onclick=async()=>{const body=$('lgB2').value.trim().slice(0,280);if(!body)return;const shared=$('lgS').checked;$('lgGo').disabled=true;$('lgGo').textContent='…';let ok=false;
+ $('lgB2').addEventListener('input',()=>{const n=$('lgB2').value.trim().length;$('lgC2').textContent=$('lgB2').value.length+' / 777';$('lgGo').disabled=!n});
+ $('lgGo').onclick=async()=>{const body=$('lgB2').value.trim().slice(0,777);if(!body)return;const shared=$('lgS').checked;$('lgGo').disabled=true;$('lgGo').textContent='…';let ok=false;
   try{const r=await fetch(SUPA_URL+'/rest/v1/rpc/let_go2',{method:'POST',headers:H,body:JSON.stringify({p_body:body,p_shared:shared,p_key:myKey(),p_days:pickedDays()})});if(r.ok){const v=await r.json();LGN=v.count;ok=true}}catch(_){}
   if(!ok){try{const r=await fetch(SUPA_URL+'/rest/v1/rpc/let_go',{method:'POST',headers:H,body:JSON.stringify({p_body:body,p_shared:shared})});if(r.ok){LGN=await r.json();ok=true}}catch(_){}}
   $('lgGo').textContent='Let it GO';if(!ok){$('lgGo').disabled=false;toast('Could not let it go. Try again?');return}
@@ -1073,11 +1076,11 @@ if((window.__orbStars||[]).includes(h.object)){const nm=h.object.userData.name,p
   const img=body&&body.material&&body.material.map&&body.material.map.image;g.save();g.beginPath();g.arc(W/2,W/2,W/2,0,7);g.clip();
   if(img&&img.width){g.drawImage(img,img.width*.3,img.height*.05,img.width*.4,img.height*.9,-W*.15,-W*.05,W*1.3,W*1.1)}else{const gr=g.createLinearGradient(0,0,W,W);gr.addColorStop(0,'#5b9cff');gr.addColorStop(1,'#1b1b5e');g.fillStyle=gr;g.fillRect(0,0,W,W)}
   const sh=g.createRadialGradient(W*.35,W*.3,W*.05,W*.5,W*.5,W*.62);sh.addColorStop(0,'rgba(255,255,255,.28)');sh.addColorStop(.45,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,20,.55)');g.fillStyle=sh;g.fillRect(0,0,W,W);g.restore()}
- function openP(p){if(curP!==p)inOpen=false;curP=p;drawO();drawIn();loadIn();{const mine=!!(p.id&&myKeyPlanet()===p.id);$('pvMy').hidden=true;$('pvC').hidden=!p.home;$('pvE').hidden=!(mine||(p.home&&isAdm()))}drawProfile(p);$('pvT').textContent=p.name;$('pvS').textContent=p.home?'Home planet of lipyourzipart. Every piece in this universe started here.':(p.owner?'Claimed by '+p.owner:'');
+ function openP(p){if(curP!==p)inOpen=false;curP=p;drawO();drawIn();loadIn();{const mine=!!(p.id&&myKeyPlanet()===p.id);$('pvMy').hidden=true;$('pvC').hidden=!p.home;$('pvE').hidden=!(mine||(p.home&&isAdm()))}drawProfile(p);$('pvT').textContent=p.name;{const inO=mineO().has(keyOf(p)),own=!!(p.id&&myKeyPlanet()===p.id);$('pvS').textContent=p.home?'Home planet of lipyourzipart.':(p.is_private&&!own&&!inO?'🔒 private planet':(p.owner?p.owner:''))}
   let ps=(p.pieces||[]).map(sl=>ART.find(a=>a.slug===sl)).filter(Boolean);if(p.home){const ord=HOME.art_order||[],hid=new Set(HOME.art_hidden||[]);ps=ps.filter(a=>!hid.has(a.slug)).sort((a,b)=>{const x=ord.indexOf(a.slug),y=ord.indexOf(b.slug);return(x<0?999:x)-(y<0?999:y)})}
   $('pvCT').hidden=false;{const mk=window.__myK&&window.__myK(),own=mk&&mk===keyOf(p);$('pvAct').hidden=!own;$('pvIn2').hidden=!own;$('pvArr').hidden=true;ARR=false;$('arrBar').hidden=true;$('pv').classList.remove('arr');$('pvMsg').hidden=!!own;$('pvO').hidden=!!own;drawInN();$('pvActN').textContent=own&&ACT.unread?ACT.unread:''}sawPlanet(p);$('pvCT').textContent=p.home?'collect what finds YOU':'collected ✦';$('pvNP').dataset.base=p.home?ps.length:0;$('pvNP').textContent=p.home?ps.length:0;$('pvCT').hidden=!p.home&&!ps.length;$('pvL').hidden=!p.home&&!ps.length;setTimeout(()=>drawAvTo($('pvAv'),p),0);$('pvL').innerHTML=ps.length?ps.map(a=>p.home&&a.shop?`<a href="${a.shop}" target="_blank" rel="noopener"><img src="${a.img}" alt="" onerror="${imgFb}">${esc(a.t)}</a>`:`<a href="#${a.slug}" data-sl="${a.slug}"><img src="${a.img}" alt="" onerror="${imgFb}">${esc(a.t)}</a>`).join(''):'<p class="empty">No pieces yet. Still waiting to be found.</p>';loadPosts(p);openOv2($('pv'))}
  $('pvL').addEventListener('click',e=>{const a=e.target.closest('a[data-sl]');if(!a)return;e.preventDefault();closeOv2($('pv'));const q=pieces.find(q=>q.a.slug===a.dataset.sl);if(q)go(q.i)});
- let lastF=null;function openOv2(o){lastF=document.activeElement;document.querySelectorAll('.ov.on').forEach(x=>x.classList.remove('on'));o.classList.add('on');stopTour();setTimeout(()=>{const x=o.querySelector('.x')||o.querySelector('textarea,button');x&&x.focus()},30)}
+ let lastF=null;function openOv2(o){lastF=document.activeElement;o.style.pointerEvents='none';setTimeout(()=>{o.style.pointerEvents=''},450);document.querySelectorAll('.ov.on').forEach(x=>x.classList.remove('on'));o.classList.add('on');stopTour();setTimeout(()=>{const x=o.querySelector('.x')||o.querySelector('textarea,button');x&&x.focus()},30)}
  function closeOv2(o){o.classList.remove('on');lastF&&lastF.focus&&lastF.focus()}
  ['pv','cl','nm','pk','pe','gx'].forEach(id=>{const o=$(id);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv2(o)});o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeOv2(o)}})});
  
@@ -1094,7 +1097,7 @@ if((window.__orbStars||[]).includes(h.object)){const nm=h.object.userData.name,p
  let curP=null;
  $('pvU').onclick=async()=>{if(!curP)return;await unorbit(keyOf(curP));toast('You left the orbit of '+curP.name)};
  function drawO(){if(!curP)return;const k=keyOf(curP),n=orbits[k]||0,on=mineO().has(k),b=$('pvO');b.classList.toggle('on',on);b.textContent=on?'✦ Orbiting':'Orbit ✦';b.disabled=on;$('pvU').style.display=on?'':'none';
-  const ig=curP.home?'lipyourzipart':(curP.owner||'').startsWith('@')?curP.owner.slice(1):'';const a=$('pvIG');if(ig){a.style.display='';a.href='https://instagram.com/'+encodeURIComponent(ig);a.textContent='@';a.title='@'+ig;a.setAttribute('aria-label','@'+ig)}else a.style.display='none'}
+  const ig=curP.home?'lipyourzipart':(curP.is_private&&!mineO().has(keyOf(curP))&&!(curP.id&&myKeyPlanet()===curP.id))?'':(curP.owner||'').startsWith('@')?curP.owner.slice(1):'';const a=$('pvIG');if(ig){a.style.display='';a.href='https://instagram.com/'+encodeURIComponent(ig);a.textContent='@';a.title='@'+ig;a.setAttribute('aria-label','@'+ig)}else a.style.display='none'}
 
  // ---- names in orbit ----
  const H2={apikey:KEY,'Content-Type':'application/json'};
@@ -1110,7 +1113,7 @@ if((window.__orbStars||[]).includes(h.object)){const nm=h.object.userData.name,p
   if(myName()){try{await rpc('unorbit_as',{p_key:devKey(),p_k:k})}catch(e){}}loadIn()}
  // planet owners (and the artist) orbit under their planet's name, no need to ask
  async function autoName(){if(myName())return true;let n='';try{if(isAdm())n='lipyourzip';else{const q=myP();n=q&&!q.home?q.name:''}}catch(_){}n=String(n||'').replace(/[^A-Za-z0-9._]/g,'').slice(0,24);if(n.length<2)return false;
-  let res='';try{const r=await rpc('claim_name',{p_name:n,p_key:devKey()});res=r.ok?await r.json():''}catch(_){}if(res!=='ok')return false;try{localStorage.setItem('myg_name',n)}catch(_){}return true}
+  let res='';for(const t of [n,n+'.planet',n+'_'+Math.floor(Math.random()*90+10)]){try{const r=await rpc('claim_name',{p_name:t.slice(0,24),p_key:devKey()});res=r.ok?await r.json():''}catch(_){}if(res==='ok'){n=t.slice(0,24);break}if(res!=='taken')break}if(res!=='ok')return false;try{localStorage.setItem('myg_name',n)}catch(_){}return true}
  let afterName=null;
  function askName(then){afterName=then;$('nmI').value=myName();$('nmE').textContent='';$('nmS').textContent=then?'Orbit':'Save';$('nmA').style.display=then?'':'none';openOv2($('nm'))}
  $('nmI').addEventListener('input',()=>{$('nmE').textContent=''});
@@ -1125,6 +1128,7 @@ if((window.__orbStars||[]).includes(h.object)){const nm=h.object.userData.name,p
    if(!old){for(const k of mineO()){try{await rpc('orbit_as',{p_key:devKey(),p_k:k})}catch(_){}}}}
   closeOv2($('nm'));const f=afterName;afterName=null;if(f)await f();else if(curP)openP(curP);
   updMyP();if(res==='ok'){toast('You are in orbit as '+n+' ✦ tap a planet and Orbit');loadActivity()}else if(res==='off'&&!f)toast('Could not save. Try again?')});
+ $('nmK').onclick=()=>{closeOv2($('nm'));afterName=null;window.__openKey&&window.__openKey()};
  $('nmA').onclick=async()=>{closeOv2($('nm'));const f=afterName;afterName=null;if(f)await f()};
  $('pvO').onclick=async()=>{if(!curP)return;const p=curP,k=keyOf(p);if(mineO().has(k))return;
   const go2=async()=>{await orbit(k);openP(p);toast('You are orbiting '+p.name+' ✦');if(k==='home')loadOrbStars()};
@@ -1362,8 +1366,8 @@ if((window.__orbStars||[]).includes(h.object)){const nm=h.object.userData.name,p
  const admK=()=>{try{return localStorage.getItem('myg_admin')||''}catch(_){return''}};
  function drawPosts(){const p=PO.p;if(!p)return;const mine=poMine(p),L=PO.list;$('pvNPo').textContent=L.length;$('pvNP').textContent=(+$('pvNP').dataset.base||0)+L.length;const g=$('pvPo');
   g.innerHTML=ARR&&mine?L.map((q,i)=>`<div class="arrt${q.images.length?'':' txtp'}" data-k="${q.id}">${q.images.length?`<img src="${POURL+q.images[0]}" alt="" draggable="false">`:`<span>${esc(q.caption||'')}</span>`}<button type="button" class="arrx" data-pm="x" data-i="${i}" aria-label="Remove">×</button></div>`).join('')||'<p class="empty">No pieces yet.</p>':(mine?'<button class="padd" type="button" data-new><b>+</b>New piece</button>':'')+L.map((q,i)=>q.images.length?`<button type="button" data-po="${i}" aria-label="Open piece"><img src="${POURL+q.images[0]}" alt="" loading="lazy">${q.images.length>1?'<i class="mul"></i>':''}</button>`:`<button type="button" data-po="${i}" class="txtp" aria-label="Open piece"><span>${esc(q.caption||'')}</span></button>`).join('');
-  const show=mine||L.length>0;g.hidden=!show;$('pvPT').hidden=!show;$('pvPT').innerHTML=mine&&!ARR&&(L.length>1||(p.home&&isAdm()))?'pieces <small class="hh">· hold one to move it</small>':'pieces'}
- async function loadPosts(p){PO={p,list:[]};drawPosts();try{const r=await fetch(URL+'/rest/v1/posts?owner=eq.'+encodeURIComponent(poOwner(p))+'&select=id,images,caption,created_at,sort&order=sort.asc.nullsfirst,created_at.desc&limit=90',{headers:H2});if(r.ok&&PO.p===p){PO.list=await r.json();drawPosts()}}catch(_){}}
+  const lock=!mine&&p.is_private&&!L.length;if(lock){g.hidden=false;g.innerHTML='<p class="empty lockp">🔒 This planet is private. Orbit it to see its pieces.</p>'}const show=mine||L.length>0||lock;g.hidden=!show;$('pvPT').hidden=!show;$('pvPT').innerHTML=mine&&!ARR&&(L.length>1||(p.home&&isAdm()))?'pieces <small class="hh">· hold one to move it</small>':'pieces'}
+ async function loadPosts(p){PO={p,list:[]};drawPosts();try{const r=await rpc('posts_for',{p_s:dmS(),p_owner:poOwner(p)});if(r.ok&&PO.p===p){PO.list=await r.json();drawPosts()}}catch(_){}}
  $('pvPo').addEventListener('click',async e=>{const pm=e.target.closest('button[data-pm]');if(pm){const i=+pm.dataset.i,L=PO.list,m=pm.dataset.pm;if(m==='l'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];else if(m==='r'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];else if(m==='x'){if(pm.dataset.sure!=='1'){pm.dataset.sure='1';pm.textContent='?';pm.classList.add('sure');return}let ok=false;try{const r=await rpc('post_remove',{p_key:poKey(PO.p),p_id:L[i].id});ok=r.ok&&(await r.json())===true}catch(_){}if(ok){L.splice(i,1);toast('Piece removed')}else toast('Could not remove. Try again?')}drawPosts();return}const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-new')){openNew();return}openPost(+b.dataset.po)});
  const backToP=o=>{o.classList.remove('on');if(PO.p)openOv2($('pv'))};
  ['po','pnew'].forEach(id=>{const o=$(id);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.x'))backToP(o)});o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();backToP(o)}})});
@@ -1400,9 +1404,9 @@ if((window.__orbStars||[]).includes(h.object)){const nm=h.object.userData.name,p
    pnFiles.forEach(f=>window.URL.revokeObjectURL(f.u));pnFiles=[];backToP($('pnew'));await loadPosts(p);toast('Your piece is in the universe ✦')}
   catch(e){st.textContent=e==='key'?'This device has no key for this planet.':'Something went wrong. Try again?';go.disabled=false;$('pnA').disabled=pnFiles.length>=10}};
 
- function openEdit(p){const home=!!p.home;if(home)p=Object.assign({},p,HOME);['peGh','peGx','peGl','peNG'].forEach(x=>$(x).hidden=home);$('peS').textContent=p.name;$('peB').value=p.bio||'';const ck=home?(HOME.color||''):((p.design&&p.design.color)||'');window.__mkPick($('peK'),ck,false);$('peK').dataset.orig=ck;$('peC').textContent=($('peB').value.length)+' / 150';$('peTg').value=(p.tags||[]).join(', ');$('peL').value=p.link||'';$('peSh').value=p.shop||'';$('ngF').hidden=true;if(!home)drawGxPick(p);openOv2($('pe'))}
+ function openEdit(p){const home=!!p.home;if(home)p=Object.assign({},p,HOME);['peGh','peGx','peGl','peNG'].forEach(x=>$(x).hidden=home);$('peS').textContent=p.name;$('peB').value=p.bio||'';const ck=home?(HOME.color||''):((p.design&&p.design.color)||'');window.__mkPick($('peK'),ck,false);$('peK').dataset.orig=ck;$('peC').textContent=($('peB').value.length)+' / 150';$('peTg').value=(p.tags||[]).join(', ');$('peL').value=p.link||'';$('peSh').value=p.shop||'';$('ngF').hidden=true;$('pePrL').hidden=home;$('pePr').checked=!!p.is_private;if(!home)drawGxPick(p);openOv2($('pe'))}
  $('peB').addEventListener('input',()=>{$('peC').textContent=$('peB').value.length+' / 150'});
- $('peF').addEventListener('submit',async e=>{e.preventDefault();const p=curP;if(!p)return;let link=$('peL').value.trim();if(link&&!/^https:\/\//.test(link))link='https://'+link.replace(/^http:\/\//,'');
+ $('peF').addEventListener('submit',async e=>{e.preventDefault();const p=curP;if(!p)return;if(!p.home&&!!p.is_private!==$('pePr').checked){try{const r=await rpc('set_private',{p_key:pkey(),p_on:$('pePr').checked});if(r.ok&&(await r.json())===true)p.is_private=$('pePr').checked}catch(_){}}let link=$('peL').value.trim();if(link&&!/^https:\/\//.test(link))link='https://'+link.replace(/^http:\/\//,'');
   const tags=$('peTg').value.split(',').map(t=>t.trim()).filter(Boolean).slice(0,5),bio=$('peB').value.trim().slice(0,150);
   const color=window.__pickVal($('peK')),orig=$('peK').dataset.orig||'';let shop=$('peSh').value.trim();if(shop&&!/^https:\/\//.test(shop))shop='https://'+shop.replace(/^http:\/\//,'');const shOk=/^https:\/\/\S{3,190}$/.test(shop)?shop:null;
   if(p.home){let ok=false;try{const r=await rpc('admin_home_edit2',{p_shop:shop,p_secret:(()=>{try{return localStorage.getItem('myg_admin')||''}catch(_){return''}})(),p_bio:bio,p_tags:tags,p_link:link,p_color:color||null});ok=r.ok&&(await r.json())===true}catch(_){}
