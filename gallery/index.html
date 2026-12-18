@@ -164,11 +164,35 @@ body.intro #top,body.intro #nav,body.intro #tools,body.intro #hint{opacity:0;poi
 .perow .pedit{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}#pv.arr .perow,#pv.arr .orow{opacity:.35;pointer-events:none}
 #pvL a{-webkit-touch-callout:none;user-select:none}#poE[hidden]{display:none}
 .hh{text-transform:none;letter-spacing:0;font-weight:500;color:#8a857c}
+
+/* ---------- Instagram-like: a bottom bar and pages that slide in (phones) ---------- */
+#tabs{display:none}
+@media(max-width:700px) and (pointer:coarse),(max-width:520px){
+ body:not(.intro) #tabs{display:flex}
+ #tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;justify-content:space-around;align-items:stretch;background:#0b0b14f2;backdrop-filter:blur(12px);border-top:1px solid #ffffff1a;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+ #tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;color:#cfd3dd;font:inherit;padding:4px 0;cursor:pointer;min-height:48px}
+ #tabs button span{position:relative;font-size:20px;line-height:26px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;overflow:visible}
+ #tabs button i{font-style:normal;font-size:10.5px;letter-spacing:.02em;opacity:.75}
+ #tabs button.on{color:#fff}#tabs button.on i{opacity:1;font-weight:700}#tabs button.on span{background:#ffffff1f}
+ #tabs canvas{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1.5px #fff8}#tabs button.on canvas{box-shadow:0 0 0 2px #fff}
+ #tabs b{position:absolute;top:-4px;right:-8px;min-width:16px;height:16px;border-radius:8px;background:#e0245e;color:#fff;font:700 10px/16px system-ui;padding:0 4px}#tabs b:empty{display:none}
+ #homeB,#srB,#bdB,#mineB{display:none!important}
+ #nav{bottom:calc(66px + env(safe-area-inset-bottom))}#panel{bottom:calc(126px + env(safe-area-inset-bottom))!important}#goB{bottom:calc(130px + env(safe-area-inset-bottom))}#onb{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+ .arrbar{bottom:calc(72px + env(safe-area-inset-bottom))!important}
+ #hint{bottom:calc(128px + env(safe-area-inset-bottom))}
+ /* the main places open as full pages above the bar, like an app */
+ #pv,#dm,#dmc,#nr,#sr,#act,#lg,#gx{padding:0;place-items:stretch;background:#f4f1ea}
+ #pv>.card,#dm>.card,#dmc>.card,#nr>.card,#sr>.card,#act>.card,#lg>.card,#gx>.card{width:100%;max-width:none;height:calc(100% - 58px - env(safe-area-inset-bottom));max-height:none;border-radius:0;box-shadow:none;padding-top:calc(18px + env(safe-area-inset-top))}
+ #dmc>.card{padding-top:env(safe-area-inset-top)!important}
+ #nr.cal .card{max-height:none}
+}
+.ov.on>.card{animation:pgin .22s ease}@keyframes pgin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 </style>
 <canvas id="c" aria-label="3D gallery"></canvas>
 <header id="top"><h1>Lost &amp; Found – YOU<span>an art universe</span></h1></header>
 <div id="hint">drag to look around · tap a piece to see it</div>
 <nav id="nav"><button id="prev" aria-label="Previous piece">‹</button><span id="count"></span><button id="next" aria-label="Next piece">›</button></nav>
+<nav id="tabs" aria-label="Main"><button type="button" data-t="u" class="on" aria-label="Universe"><span>✦</span><i>universe</i></button><button type="button" data-t="s" aria-label="Search"><span>⌕</span><i>search</i></button><button type="button" data-t="e" aria-label="Events"><span>📅</span><i>events</i></button><button type="button" data-t="m" aria-label="Messages"><span>💬<b id="tbM"></b></span><i>messages</i></button><button type="button" data-t="p" aria-label="Profile"><span id="tbP">👤</span><i>you</i></button></nav>
 <div id="tools" role="toolbar" aria-label="View tools"><button id="homeB" aria-label="Start here" title="Start here" data-l="start here">⌂</button><button id="srB" aria-label="Search" title="Search" data-l="search">⌕</button><button id="myPB" aria-label="Back to my planet" title="My planet" data-l="my planet" hidden>🪐</button><span class="tsep"></span><button id="bdB" aria-label="Events: the calendar of this universe" title="Events" data-l="events">📅<i id="bdN"></i></button><button id="lgB" aria-label="Let GO" title="Let GO" data-l="let GO">🌀<i id="lgN"></i></button><button id="mineB" aria-label="Your pieces, replies and tags" title="Your pieces" data-l="your pieces" hidden>✉<i id="mineN"></i></button><span class="tsep"></span><button id="tour" aria-label="Play guided tour" title="Guided tour" data-l="guided tour">▶</button><button id="cons" hidden aria-label="The pieces that found YOU" title="The pieces that found YOU" data-l="your path">✦</button><button id="helpB" aria-label="How it works" title="How it works" data-l="how it works">?</button><button id="gyB" aria-label="Look around by moving your phone" aria-pressed="false" title="Look around" data-l="look around" hidden>◎</button><span class="tsep tv"></span><button id="zin" aria-label="Zoom in" title="Closer" data-l="closer">+</button><button id="zout" aria-label="Zoom out" title="Step back" data-l="step back">−</button><button id="fs" aria-label="Full screen" title="Full screen" data-l="full screen">⛶</button><span class="tsep"></span><button id="share" aria-label="Share" title="Share" data-l="share">↗</button></div>
 <div id="vw" role="dialog" aria-label="Close-up view"><img id="vimg" alt=""><div class="tt" id="vt"></div><button class="x" id="vx" aria-label="Close close-up">×</button><div class="bar"><button id="vzo" aria-label="Zoom out">−</button><button id="vfit">Fit</button><button id="vzi" aria-label="Zoom in">+</button></div></div>
 <canvas id="mini" width="240" height="320" aria-label="Open the collective map" role="button" tabindex="0"></canvas>
@@ -538,6 +562,23 @@ window.__homeCard=()=>{$('panel').classList.add('on')};window.__goHome=()=>{stop
  const mark=()=>{try{localStorage.setItem('myg_ex_'+exFor.id,'1')}catch(_){}ex.classList.remove('on')};
  $('exG').onclick=()=>mark();$('exO').onclick=()=>{const b=exFor;mark();b&&b.click()};
  window.__flashLabels=()=>{const t=$('tools');t.classList.add('lbls');setTimeout(()=>t.classList.remove('lbls'),6000)}}
+
+// ---------- bottom bar: one app, many pages ----------
+{const T=$('tabs');const pages={p:['pv'],m:['dm','dmc','act','dmg'],e:['nr'],s:['sr']};
+ const closeAll=()=>{document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'));const bm=$('bm');if(bm)bm.classList.remove('on');$('panel').classList.remove('on')};
+ const mem=()=>{try{return!!(localStorage.getItem('myg_admin')||localStorage.getItem('myg_pkey')||localStorage.getItem('myg_name'))}catch(_){return false}};
+ T.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const t=b.dataset.t;try{stopTour()}catch(_){}
+  if(t==='u'){closeAll();setOn('u');return}
+  closeAll();
+  if(t==='s')$('srB').click();else if(t==='e')$('bdB').click();else if(t==='m'){if(window.__openInbox)window.__openInbox()}else if(t==='p'){$('homeB').click()}
+  setOn(t)});
+ function setOn(t){T.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t===t))}
+ // follow whatever is open, so the bar always shows where you are
+ setInterval(()=>{const open=[...document.querySelectorAll('.ov.on')].map(o=>o.id);let t='u';for(const k in pages)if(pages[k].some(id=>open.includes(id)))t=k;if(open.includes('pv')&&window.__curIsMine&&!window.__curIsMine())t='u';setOn(t);
+  const m=document.querySelector('#homeB .mbd');$('tbM').textContent=m?m.textContent:''},400);
+ // your picture in the bar
+ let drawn='';setInterval(()=>{const c=document.querySelector('#homeB canvas'),tr=document.querySelector('#homeB .trav');const key=c?'c':tr?'t'+tr.textContent:'n';if(key===drawn)return;drawn=key;const P=$('tbP');
+  if(c){P.innerHTML='<canvas width="56" height="56"></canvas>';try{P.querySelector('canvas').getContext('2d').drawImage(c,0,0,56,56)}catch(_){}}else if(tr){P.innerHTML='<span style="width:26px;height:26px;border-radius:50%;background:#7a3df0;color:#fff;font:700 13px/26px system-ui;display:inline-block;text-align:center">'+tr.textContent+'</span>'}else P.textContent='👤'},1500)}
 // ---------- first-visit guide ----------
 {const ON=[
  {t:'Welcome to Lost & Found – YOU',s:'An art universe, built by all of YOU. Here is how it works, in four tiny steps.',cam:()=>{window.__setFocus(new THREE.Vector3(0,2,-30));fly=1;tgtPos=new THREE.Vector3(0,20,18);tgtYaw=0;pitchT=-.4}},
@@ -1386,7 +1427,7 @@ if((window.__orbStars||[]).includes(h.object)){const nm=h.object.userData.name,p
   const go2=async()=>{await orbit(k);if(p)openP(p);toast('You are orbiting '+(target?target.name:'them')+' back ✦')};
   if(myName())await go2();else askName(go2)});
 
- window.__openP=openP;setTimeout(()=>window.__updMyP&&window.__updMyP(),0);window.__openClaim=()=>openOv2($('cl'));window.__col=col;window.__visitParty=pt=>{if(pt==='home'){window.__goHome&&window.__goHome();setTimeout(()=>openP({name:'lipyourzip',home:1,pieces:ART.map(a=>a.slug)}),1500);return}const c=col.find(c=>c.p&&('p:'+c.p.id)===pt);if(c){window.__flyTo&&window.__flyTo(c.g,c.r);setTimeout(()=>openP(c.p),1800)}};window.__mineO=()=>mineO();window.__orbits=()=>orbits;window.__pcol=p=>p.color||(p.design&&p.design.hue!=null?`hsl(${p.design.hue},60%,58%)`:'#f2d04b');window.__myPid=()=>String(myKeyPlanet()||'');window.__homeCol=()=>HOME.color||null;window.__isAdm=isAdm;
+ window.__openP=openP;setTimeout(()=>window.__updMyP&&window.__updMyP(),0);window.__openClaim=()=>openOv2($('cl'));window.__col=col;window.__curIsMine=()=>{const mk=window.__myK&&window.__myK();return!!(curP&&mk&&mk===keyOf(curP))};window.__visitParty=pt=>{if(pt==='home'){window.__goHome&&window.__goHome();setTimeout(()=>openP({name:'lipyourzip',home:1,pieces:ART.map(a=>a.slug)}),1500);return}const c=col.find(c=>c.p&&('p:'+c.p.id)===pt);if(c){window.__flyTo&&window.__flyTo(c.g,c.r);setTimeout(()=>openP(c.p),1800)}};window.__mineO=()=>mineO();window.__orbits=()=>orbits;window.__pcol=p=>p.color||(p.design&&p.design.hue!=null?`hsl(${p.design.hue},60%,58%)`:'#f2d04b');window.__myPid=()=>String(myKeyPlanet()||'');window.__homeCol=()=>HOME.color||null;window.__isAdm=isAdm;
  window.__startMine=()=>{const id=myKeyPlanet(),c=id&&col.find(c=>c.p&&String(c.p.id)===String(id));if(c&&window.__flyTo)window.__flyTo(c.g,c.r)};
 
  // a planet someone asked for opens by itself on that phone once it is approved
