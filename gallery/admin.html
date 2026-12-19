@@ -31,7 +31,7 @@ button.p{background:#141414;color:#f4f1ea}button.d{border-color:#a3261b;color:#a
 </style>
 </head>
 <body>
-<div id="lock" hidden><h1>Planets</h1><p class="sub">Your passphrase</p><input id="pw" type="password" autocomplete="current-password"><button id="go">Open</button><p class="sub" id="pwE"></p></div>
+<div id="lock" hidden><h1>Planets</h1><p class="sub">Your passphrase</p><input id="pw" type="text" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="paste it here"><button id="pp" type="button" style="margin:0 6px 0 0">📋 Paste</button><button id="go">Open</button><p class="sub" id="pwE"></p></div>
 <main id="app" hidden>
 <h1>Planets</h1><p class="sub">Approve who gets a planet. Every planet is designed by luck and their words, and no two look alike.</p>
 <h2>📅 Add an event</h2><div class="card one"><div><label>What is happening?</label><textarea id="bdT" maxlength="280" placeholder="Open studio this Saturday ✦"></textarea><label>When</label><input id="bdAt" type="datetime-local" style="width:100%;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #14141430;margin:0 0 8px"><label>Where</label><input id="bdPl" maxlength="80" placeholder="Moda, Istanbul · or online" style="width:100%;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #14141430;margin:0 0 8px"><label>Link (optional)</label><input id="bdLk" maxlength="200" placeholder="https://" style="width:100%;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #14141430;margin:0 0 8px"><details id="bdEv" open hidden></details><div class="row"><button class="p" id="bdP">Add to the calendar ✦</button><span class="meta" id="bdC">0 / 280</span></div><p class="meta" style="margin-top:6px">Your events go straight into the calendar. Flyers can be added from the site (Events → ✦ Announce an event).</p></div></div>
@@ -253,7 +253,8 @@ $('planets').addEventListener('click',async e=>{const b=e.target.closest('button
  if(b.dataset.a==='key'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='new key? old one stops working';return}b.disabled=true;try{const k=await rpc('admin_planet_key',{p_secret:SEC,p_id:p.id});showKey(p.name,p.owner,k)}catch(_){toast('Could not make a key. Did you run galaxies.sql?')}b.disabled=false;b.textContent='🔑 New key';delete b.dataset.sure;return}
  if(b.dataset.a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='remove for good?';return}b.disabled=true;try{await rpc('admin_delete_planet',{p_secret:SEC,p_id:p.id});toast('Removed');loadAll()}catch(_){toast('Could not remove');b.disabled=false}}});
 function lock(msg){$('app').hidden=true;$('lock').hidden=false;$('pwE').textContent=msg||'';try{localStorage.removeItem('myg_admin')}catch(e){}SEC=''}
-$('go').onclick=()=>{SEC=$('pw').value.trim();if(!SEC)return;try{localStorage.setItem('myg_admin',SEC)}catch(e){}$('lock').hidden=true;$('app').hidden=false;loadAll()};
+$('pp').onclick=async()=>{try{$('pw').value=(await navigator.clipboard.readText()).replace(/[^A-Za-z0-9]/g,'')}catch(_){$('pw').focus();$('pwE').textContent='Long-press the box and choose Paste'}};
+$('go').onclick=()=>{SEC=$('pw').value.replace(/[^A-Za-z0-9]/g,'');if(!SEC)return;try{localStorage.setItem('myg_admin',SEC)}catch(e){}$('lock').hidden=true;$('app').hidden=false;loadAll()};
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
 $('out').onclick=e=>{e.preventDefault();lock('')};
 if(SEC){$('app').hidden=false;loadAll()}else lock('');
