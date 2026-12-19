@@ -326,8 +326,12 @@ window.PD=(()=>{
   return d}
  // two planets look alike when motif, base, colour family and ring all match
  function sig(d){return[d.motif,d.base,Math.round((d.rainbow?999:d.hue)/30)%13,d.ring?1:0].join('|')}
- function unique(seedBase,wish,taken,color){const T=new Set(taken||[]);let first=null;
-  for(let k=0;k<120;k++){const d=design(hash(seedBase+':'+k),wish,color);first=first||d;if(!T.has(sig(d)))return d}return first}
+ function fine(d){return sig(d)+'|'+Math.round((d.hue2||0)/40)%9+'|'+Math.round((d.lit||0)*6)+'|'+(d.moon?1:0)+'|'+(d.count||0)+'|'+Math.round((d.size||0)*2)}
+ function unique(seedBase,wish,taken,color){const T=new Set(taken||[]),F=new Set();[...(taken||[])].forEach(t=>{if(typeof t==='object'&&t)F.add(fine(t))});const TF=new Set([...T].filter(t=>String(t).split('|').length>4));
+  for(let k=0;k<160;k++){const d=design(hash(seedBase+':'+k),wish,color);if(!T.has(sig(d)))return d}
+  // every simple look is taken: still never repeat anyone, change the finer details
+  let best=null;for(let k=160;k<2000;k++){const d=design(hash(seedBase+':'+k),wish,color);const f=fine(d);if(!TF.has(f)&&!F.has(f)){d.v2=1;return d}best=best||d}
+  best.seed=(best.seed^hash(seedBase+':x'))>>>0;return best}
  const hsl=(h,s,l,a=1)=>`hsla(${Math.round(((h%360)+360)%360)},${Math.round(Math.max(0,Math.min(1,s))*100)}%,${Math.round(Math.max(0,Math.min(1,l))*100)}%,${a})`;
  function paint(g,W,H,d){const r=rng((d.seed^0x9e3779)>>>0),h1=d.hue,h2=d.hue2,s=d.sat,l=d.lit,RB=d.rainbow;
   // ---- base ----
@@ -364,7 +368,7 @@ window.PD=(()=>{
   const pg=g.createLinearGradient(0,0,0,H);pg.addColorStop(0,'rgba(0,0,0,.25)');pg.addColorStop(.12,'rgba(0,0,0,0)');pg.addColorStop(.88,'rgba(0,0,0,0)');pg.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=pg;g.fillRect(0,0,W,H)}
  function atmColor(d){return hsl(d.rainbow?280:d.hue2,.8,.72)}
  function ringRGB(d){const c=document.createElement('canvas').getContext('2d');c.fillStyle=hsl(d.hue2,.45,.78);c.fillRect(0,0,1,1);const p=c.getImageData(0,0,1,1).data;return p[0]+','+p[1]+','+p[2]}
- return{design,unique,sig,paint,hash,atmColor,ringRGB}
+ return{design,unique,sig,fine,paint,hash,atmColor,ringRGB}
 })();</script>
 <script>
 {
@@ -1480,7 +1484,7 @@ if((window.__orbStars||[]).includes(h.object)){const nm=h.object.userData.name,p
    if(!ok){toast('Could not save. Open your approve page once on this phone ✦');return}Object.assign(HOME,{shop:shOk,bio:bio||null,tags,link:/^https:\/\/\S{3,190}$/.test(link)?link:null,color:color||null});tintHome();closeOv2($('pe'));openP(p);toast('Saved ✦');return}
   let ok=false;try{const r=await rpc('edit_planet2',{p_key:pkey(),p_bio:bio,p_tags:tags,p_link:link,p_shop:shop});ok=r.ok&&(await r.json())===true}catch(_){}
   if(!ok){toast('Could not save. Is your key still right?');return}p.bio=bio||null;p.tags=tags;p.shop=shOk;p.link=/^https:\/\/\S{3,190}$/.test(link)?link:null;
-  if(color&&color.toLowerCase()!==orig.toLowerCase()&&window.PD){const taken=(window.__lastPlanets||[]).filter(q=>q.design&&q.design.motif&&q.id!==p.id).map(q=>PD.sig(q.design));const d=PD.unique(p.id+':'+Date.now(),p.wish||'',taken,color);let ok2=false;
+  if(color&&color.toLowerCase()!==orig.toLowerCase()&&window.PD){const taken=(window.__lastPlanets||[]).filter(q=>q.design&&q.design.motif&&q.id!==p.id).flatMap(q=>[PD.sig(q.design),PD.fine(q.design)]);const d=PD.unique(p.id+':'+Date.now(),p.wish||'',taken,color);let ok2=false;
    try{const r=await rpc('recolor_planet',{p_key:pkey(),p_color:color,p_design:d});ok2=r.ok&&(await r.json())===true}catch(_){}
    if(ok2){p.design=d;col.forEach(c=>{if(c.scenic)c.moons.forEach(m=>c.g.remove(m))});build(window.__lastPlanets||[]);toast('Saved ✦ your planet has a new color')}else toast('Saved, but the color did not change')}else toast('Saved ✦');
   closeOv2($('pe'));openP(p)});

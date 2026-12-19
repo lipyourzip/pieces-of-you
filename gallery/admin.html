@@ -94,8 +94,12 @@ window.PD=(()=>{
   return d}
  // two planets look alike when motif, base, colour family and ring all match
  function sig(d){return[d.motif,d.base,Math.round((d.rainbow?999:d.hue)/30)%13,d.ring?1:0].join('|')}
- function unique(seedBase,wish,taken,color){const T=new Set(taken||[]);let first=null;
-  for(let k=0;k<120;k++){const d=design(hash(seedBase+':'+k),wish,color);first=first||d;if(!T.has(sig(d)))return d}return first}
+ function fine(d){return sig(d)+'|'+Math.round((d.hue2||0)/40)%9+'|'+Math.round((d.lit||0)*6)+'|'+(d.moon?1:0)+'|'+(d.count||0)+'|'+Math.round((d.size||0)*2)}
+ function unique(seedBase,wish,taken,color){const T=new Set(taken||[]),F=new Set();[...(taken||[])].forEach(t=>{if(typeof t==='object'&&t)F.add(fine(t))});const TF=new Set([...T].filter(t=>String(t).split('|').length>4));
+  for(let k=0;k<160;k++){const d=design(hash(seedBase+':'+k),wish,color);if(!T.has(sig(d)))return d}
+  // every simple look is taken: still never repeat anyone, change the finer details
+  let best=null;for(let k=160;k<2000;k++){const d=design(hash(seedBase+':'+k),wish,color);const f=fine(d);if(!TF.has(f)&&!F.has(f)){d.v2=1;return d}best=best||d}
+  best.seed=(best.seed^hash(seedBase+':x'))>>>0;return best}
  const hsl=(h,s,l,a=1)=>`hsla(${Math.round(((h%360)+360)%360)},${Math.round(Math.max(0,Math.min(1,s))*100)}%,${Math.round(Math.max(0,Math.min(1,l))*100)}%,${a})`;
  function paint(g,W,H,d){const r=rng((d.seed^0x9e3779)>>>0),h1=d.hue,h2=d.hue2,s=d.sat,l=d.lit,RB=d.rainbow;
   // ---- base ----
@@ -132,7 +136,7 @@ window.PD=(()=>{
   const pg=g.createLinearGradient(0,0,0,H);pg.addColorStop(0,'rgba(0,0,0,.25)');pg.addColorStop(.12,'rgba(0,0,0,0)');pg.addColorStop(.88,'rgba(0,0,0,0)');pg.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=pg;g.fillRect(0,0,W,H)}
  function atmColor(d){return hsl(d.rainbow?280:d.hue2,.8,.72)}
  function ringRGB(d){const c=document.createElement('canvas').getContext('2d');c.fillStyle=hsl(d.hue2,.45,.78);c.fillRect(0,0,1,1);const p=c.getImageData(0,0,1,1).data;return p[0]+','+p[1]+','+p[2]}
- return{design,unique,sig,paint,hash,atmColor,ringRGB}
+ return{design,unique,sig,fine,paint,hash,atmColor,ringRGB}
 })();
 
 </script>
@@ -198,7 +202,7 @@ async function loadLg(){let L=null;try{L=await rpc('admin_letgo',{p_secret:SEC})
  try{localStorage.setItem('adm_lgseen',new Date().toISOString())}catch(e){}}
 // ---- data ----
 let planets=[],claims=[],rolls={};
-const takenSigs=except=>planets.filter(p=>p.design&&p.id!==except).map(p=>PD.sig(p.design)).concat(claims.filter(c=>c.id!==except&&c._d).map(c=>PD.sig(c._d)));
+const takenSigs=except=>planets.filter(p=>p.design&&p.id!==except).flatMap(p=>[PD.sig(p.design),PD.fine(p.design)]).concat(claims.filter(c=>c.id!==except&&c._d).flatMap(c=>[PD.sig(c._d),PD.fine(c._d)]));
 async function loadRp(){let L=null;try{L=await rpc('admin_post_reports',{p_secret:SEC})}catch(e){}const box=$('rps');if(L===null){box.innerHTML='<p class="empty">Could not load.</p>';return}
  $('rpN').textContent=L.length?L.length+'':'';const PU=URL+'/storage/v1/object/public/posts/';const who=o=>{if(o==='home')return'your planet';const p=planets.find(p=>String(p.id)===o);return p?p.name:'a planet'};
  box.innerHTML=L.length?L.map(x=>`<div class="card one"><div><span class="meta">${esc(who(x.owner))} · ${ago(x.created_at)} · reported ${x.reports}×</span><div style="display:flex;gap:4px;overflow-x:auto;margin:6px 0">${x.images.map(m=>`<img src="${PU+m}" alt="" style="height:90px;border-radius:6px">`).join('')}</div>${x.caption?`<p>${esc(x.caption)}</p>`:''}<div class="row"><button data-rp="rm" data-id="${x.id}">Remove post</button> <button data-rp="ok" data-id="${x.id}">It's fine, keep it</button></div></div></div>`).join(''):'<p class="empty">No reported posts ✦</p>'}
