@@ -719,7 +719,7 @@ function vapply(){vi.style.transform=`translate(${vx}px,${vy}px) scale(${vs})`}
 function vclamp(){const w=vi.naturalWidth*vs,h=vi.naturalHeight*vs,W=innerWidth,H=innerHeight;vx=w<W?(W-w)/2:Math.min(0,Math.max(W-w,vx));vy=h<H?(H-h)/2:Math.min(0,Math.max(H-h,vy))}
 function vFit(){vfit=Math.min(innerWidth/vi.naturalWidth,innerHeight/vi.naturalHeight)*.94;vs=vfit;vclamp();vapply()}
 function vZoomAt(f,cx,cy){const ns=Math.max(vfit,Math.min(vfit*8,vs*f));vx=cx-(cx-vx)*ns/vs;vy=cy-(cy-vy)*ns/vs;vs=ns;vclamp();vapply()}
-function openV(a){stopTour();$('vt').textContent=a.t;{const B=$('vbuy');B.hidden=!a.shop;if(a.shop)B.href=a.shop}vi.alt=a.t;vi.onload=vFit;vi.onerror=()=>{vi.onerror=null;if(a.jpg)vi.src=a.jpg};vi.src=a.img;if(vi.complete&&vi.naturalWidth)vFit();vw.classList.add('on');$('vx').focus()}
+function openV(a){stopTour();$('vt').textContent=a.t;{const B=$('vbuy');B.hidden=true}vi.alt=a.t;vi.onload=vFit;vi.onerror=()=>{vi.onerror=null;if(a.jpg)vi.src=a.jpg};vi.src=a.img;if(vi.complete&&vi.naturalWidth)vFit();vw.classList.add('on');$('vx').focus()}
 function closeV(){vw.classList.remove('on')}window.__openV=openV;
 $('vx').onclick=closeV;$('vfit').onclick=vFit;$('vzi').onclick=()=>vZoomAt(1.6,innerWidth/2,innerHeight/2);$('vzo').onclick=()=>vZoomAt(1/1.6,innerWidth/2,innerHeight/2);
 vw.addEventListener('wheel',e=>{e.preventDefault();vZoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
@@ -1712,7 +1712,7 @@ $('enter').onclick=enter;
 </script>
 <script>
 // always the newest version: if the site changed since this page was cached, load the new one once
-(function(){const BUILD='53';try{fetch('/gallery/version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===BUILD)return;const k='lf_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(()=>{})}catch(_){}})();
+(function(){const BUILD='54';try{fetch('/gallery/version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===BUILD)return;const k='lf_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(()=>{})}catch(_){}})();
 </script>
 </body>
 </html>
