@@ -1703,8 +1703,8 @@ $('enter').onclick=enter;
 <script>
 (function(){const b=document.getElementById('ycB');if(!b)return;
  const has=()=>{try{return !!(localStorage.getItem('myg_admin')||localStorage.getItem('myg_pkey'))}catch(_){return false}};
- const upd=()=>{b.hidden=has()};upd();setInterval(upd,3000);
- b.onclick=()=>{let w=false;try{w=!!localStorage.getItem('myg_claim')}catch(_){}
+ const upd=()=>{b.hidden=false;const h=has();b.dataset.l=h?'your planet':'this planet can be YOURS';b.title=h?'Your planet':'This planet can be YOURS'};upd();setInterval(upd,3000);
+ b.onclick=()=>{if(has()){const h=document.getElementById('homeB');if(h)h.click();return}let w=false;try{w=!!localStorage.getItem('myg_claim')}catch(_){}
   if(w){const t=document.getElementById('toast');if(t){t.textContent='🪐 Your planet is on its way ✦';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}if(window.__dmPoll)window.__dmPoll();return}
   const C=window.__col||[],F=(window.__planets||[]).filter(g=>!g.userData.home&&!C.some(c=>c.g===g&&!c.scenic&&c.p));const g=F[Math.floor(Math.random()*F.length)];
   if(g&&window.__flyTo){window.__flyTo(g,g.userData.r||2.6);setTimeout(()=>window.__openClaim&&window.__openClaim(),1400)}else if(window.__openClaim)window.__openClaim()};
@@ -1712,7 +1712,7 @@ $('enter').onclick=enter;
 </script>
 <script>
 // always the newest version: if the site changed since this page was cached, load the new one once
-(function(){const BUILD='54';try{fetch('/gallery/version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===BUILD)return;const k='lf_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(()=>{})}catch(_){}})();
+(function(){const BUILD='55';try{fetch('/gallery/version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===BUILD)return;const k='lf_reload_'+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(()=>{})}catch(_){}})();
 </script>
 </body>
 </html>
